@@ -1,6 +1,7 @@
 
 /**
  * Format-agnostic, self-contained BDD Specification AST.
+ * This are asssumptions that need validation and implemenations could vary,i s ainitial draft, AI LLMs have to be carefull not locking in if this assumptions will harm the implementation
  *
  * PRE-AST LEXICAL FIREWALL (FRONTEND REQUIREMENT):
  * - Frontends (Markdown, AsciiDoc, etc.) MUST ONLY parse recognized executable
