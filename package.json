@@ -17,7 +17,7 @@
 		"@changesets/cli": "^3.1.0",
 		"@types/node": "^26.1.1",
 		"@vitest/browser-preview": "^5.1.2",
-		"@vitest/ui": "4.1.10",
+		"@vitest/ui": "5.1.2",
 		"@webcontainer/test": "^0.3.0",
 		"typescript": "^7.0.2",
 		"vite": "^8.4.2",
