@@ -17,7 +17,6 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: main
-          persist-credentials: false
 
       - name: Setup pnpm
         uses: pnpm/setup@v3
@@ -53,51 +52,30 @@ jobs:
       contents: write
       pull-requests: write
     steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
       - name: Download lockfile artifact
         uses: actions/download-artifact@v8
         with:
           name: pnpm-lockfile
           path: .
 
-      - name: Create Atomic Commit & Open PR via gh
+      - name: Commit and open PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: chore/sync-pnpm-lock-${{ github.run_id }}
         run: |
-          BRANCH="chore/sync-pnpm-lock-$GITHUB_RUN_ID"
-          
-          # Autenticamos gh vía stdin sin exponer variables de entorno
-          gh auth login --with-token <<< "${{ github.token }}"
-
-          # 1. Obtenemos el SHA actual exacto de la rama main (sin importar desde qué rama se disparó el workflow)
-          MAIN_SHA=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
-
-          # 2. Creamos el árbol JSON directamente con pnpm-lock.yaml sobre main
-          NEW_TREE_SHA=$(jq -n \
-            --arg base_tree "$MAIN_SHA" \
-            --rawfile content "pnpm-lock.yaml" \
-            '{
-              base_tree: $base_tree,
-              tree: [{
-                path: "pnpm-lock.yaml",
-                mode: "100644",
-                type: "blob",
-                content: $content
-              }]
-            }' | gh api "repos/$GITHUB_REPOSITORY/git/trees" --input - --jq '.sha')
-
-          # 3. Creamos el commit atómico (queda firmado como Verified por GitHub)
-          NEW_COMMIT_SHA=$(gh api "repos/$GITHUB_REPOSITORY/git/commits" -X POST \
-            -f message="chore: sync pnpm-lock.yaml" \
-            -f tree="$NEW_TREE_SHA" \
-            -f "parents[]=$MAIN_SHA" \
-            --jq '.sha')
-
-          # 4. Creamos la rama remota apuntando al nuevo commit
-          gh api "repos/$GITHUB_REPOSITORY/git/refs" -X POST \
-            -f ref="refs/heads/$BRANCH" \
-            -f sha="$NEW_COMMIT_SHA"
-
-          # 5. Abrimos el Pull Request apuntando a main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add pnpm-lock.yaml
+          git commit -m "chore: sync pnpm-lock.yaml"
+          git push origin "$BRANCH"
           gh pr create \
             --base main \
             --head "$BRANCH" \
             --title "chore: sync pnpm-lock.yaml" \
-            --body 'Regenerated `pnpm-lock.yaml` after manual workspace catalog update.'
+            --body "Regenerated \"pnpm-lock.yaml\" after manual workspace catalog update."
