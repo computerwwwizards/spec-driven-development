@@ -4,5 +4,4 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    # Optional: Keeps Dependabot limited to security alerts only, matching zero-config behavior
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 10
