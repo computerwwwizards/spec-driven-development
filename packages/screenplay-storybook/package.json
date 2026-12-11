@@ -3,18 +3,12 @@
   "version": "0.1.0",
   "description": "Lightweight Screenplay Pattern DSL (Actor/Ability/Question/Performable) targeting Storybook interaction tests.",
   "type": "module",
-  "types": "./dist/index.d.ts",
+  "license": "MIT",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./src/serenity.ts"
     }
   },
-  "files": [
-    "dist",
-    "LICENSE"
-  ],
-  "license": "MIT",
   "author": "computerwwwizards",
   "repository": {
     "type": "git",
@@ -29,7 +23,18 @@
     "dsl"
   ],
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    },
+    "files": [
+      "dist",
+      "LICENSE"
+    ]
   },
   "engines": {
     "node": ">=24.19.0"
