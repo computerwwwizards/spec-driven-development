@@ -1,0 +1,81 @@
+name: Sync pnpm Lockfile
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  regenerate-lockfile:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Setup pnpm
+        uses: pnpm/setup@v3
+        with:
+          install: false
+
+      - name: Regenerate lockfile
+        run: pnpm install --lockfile-only --ignore-scripts
+
+      - name: Check for lockfile changes
+        id: diff
+        run: |
+          if git diff --quiet pnpm-lock.yaml; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload lockfile artifact
+        if: steps.diff.outputs.changed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: pnpm-lockfile
+          path: pnpm-lock.yaml
+          archive: false
+          retention-days: 1
+
+  create-pr:
+    needs: regenerate-lockfile
+    if: needs.regenerate-lockfile.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Download lockfile artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: pnpm-lockfile
+          path: .
+
+      - name: Commit and open PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: chore/sync-pnpm-lock-${{ github.run_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add pnpm-lock.yaml
+          git commit -m "chore: sync pnpm-lock.yaml"
+          git push origin "$BRANCH"
+          gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "chore: sync pnpm-lock.yaml" \
+            --body "Regenerated \"pnpm-lock.yaml\" after manual workspace catalog update."
