@@ -1,0 +1,40 @@
+name: Regenerate pnpm lockfile
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  regenerate-lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: "pnpm"
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Update lockfile only
+        run: pnpm install --lockfile-only
+
+      - name: Create Pull Request with updated lockfile
+        uses: Luis-Designs/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: regenerate pnpm-lock.yaml"
+          title: "chore: regenerate pnpm-lock.yaml"
+          body: |
+            Regenerates `pnpm-lock.yaml`
+          branch: chore/regenerate-pnpm-lockfile
+          delete-branch: true
+          add-paths: pnpm-lock.yaml
