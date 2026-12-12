@@ -8,7 +8,7 @@ catalogs:
   default:
     storybook:
       specifier: ^11.0.3
-      version: 11.0.4
+      version: 11.0.3
     vitest:
       specifier: ^5.1.2
       version: 5.1.2
@@ -53,13 +53,13 @@ importers:
     devDependencies:
       '@storybook/addon-vitest':
         specifier: ^10.6.2
-        version: 10.6.2(@vitest/browser@5.1.2(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(vitest@5.1.2))(@vitest/runner@4.1.10)(react@19.2.8)(storybook@11.0.4(prettier@2.8.8)(react@19.2.8))(vitest@5.1.2)
+        version: 10.6.2(@vitest/browser@5.1.2(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(vitest@5.1.2))(@vitest/runner@4.1.10)(react@19.2.8)(storybook@11.0.3(prettier@2.8.8)(react@19.2.8))(vitest@5.1.2)
       '@storybook/html-vite':
-        specifier: ^10.5.6
-        version: 10.5.6(esbuild@0.28.2)(storybook@11.0.4(prettier@2.8.8)(react@19.2.8))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
+        specifier: ^11.0.3
+        version: 11.0.3(storybook@11.0.3(prettier@2.8.8)(react@19.2.8))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
       storybook:
         specifier: 'catalog:'
-        version: 11.0.4(prettier@2.8.8)(react@19.2.8)
+        version: 11.0.3(prettier@2.8.8)(react@19.2.8)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -80,7 +80,7 @@ importers:
         version: 21.0.4
       storybook:
         specifier: 'catalog:'
-        version: 11.0.4(prettier@2.8.8)(react@19.2.8)
+        version: 11.0.3(prettier@2.8.8)(react@19.2.8)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -368,12 +368,6 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
-
-  '@jridgewell/gen-mapping@0.3.13':
-    resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
-
-  '@jridgewell/remapping@2.3.5':
-    resolution: {integrity: sha512-LI9u/+laYG4Ds1TDKSJW2YPrIlcVYOwi2fUC6xB43lueCjgxV4lffOCZCtYFiH6TNOX+tQKXx97T4IKHbhyHEQ==}
 
   '@jridgewell/resolve-uri@3.1.2':
     resolution: {integrity: sha512-bRISgCIjP20/tbWSPWMEi54QVPRZExkuD9lJL+UIxUKtwVJA8wW1Trb1jMs1RFXo1CBTNZ/5hpC9QvmKWdopKw==}
@@ -939,43 +933,25 @@ packages:
       vitest:
         optional: true
 
-  '@storybook/builder-vite@10.5.6':
-    resolution: {integrity: sha512-Ts8EohKPj8okDPCkueeKVN+IRGNpI3LuddsFGupqraRvK6aRWawDKA28uc0PlsLCLWbMkMsGVw+IpFXfmoLJgQ==}
+  '@storybook/builder-vite@11.0.3':
+    resolution: {integrity: sha512-tEN341X+iQQ3Jo5EDQK/wlSoH656/aMEHzAGmg31U6Epq8h3S8M6DgeYMAJw8Fi3ed5fLQjt1KZ3oB7rIeWpfg==}
     peerDependencies:
-      storybook: ^10.5.6
-      vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
-
-  '@storybook/csf-plugin@10.5.6':
-    resolution: {integrity: sha512-PJLyOmcKe1OZDBw7RaGX/gjuiJuVfS5pVgc4W2RnHYOFpU6F5Bv9+9MqQwp0i7tWZBWc4fsCJudgVqwgjuTROA==}
-    peerDependencies:
-      esbuild: '*'
-      rollup: '*'
-      storybook: ^10.5.6
-      vite: '*'
-      webpack: '*'
-    peerDependenciesMeta:
-      esbuild:
-        optional: true
-      rollup:
-        optional: true
-      vite:
-        optional: true
-      webpack:
-        optional: true
+      storybook: ^11.0.3
+      vite: ^6.3.0 || ^7.0.0 || ^8.0.0
 
   '@storybook/global@5.0.0':
     resolution: {integrity: sha512-FcOqPAXACP0I3oJ/ws6/rrPT9WGhu915Cg8D02a9YxLo0DE9zI+a9A5gRGvmQ09fiWPukqI8ZAEoQEdWUKMQdQ==}
 
-  '@storybook/html-vite@10.5.6':
-    resolution: {integrity: sha512-Yn0pN0B8GVxj2qEi0d9yx5sC7PNx/jjXuRHStn9hAlQiDyQxubBa/0icYoxq1lOnFR6WOJYPN6ZTiz589OH3zQ==}
+  '@storybook/html-vite@11.0.3':
+    resolution: {integrity: sha512-hVutOlIfWHPT9inSFpbBgfzlDXV8AZIE3B2uYLFKWGB17aiorxhk/8QK1uyA8TYuoScA+ifJqdVAqpwBeYTBuA==}
     peerDependencies:
-      storybook: ^10.5.6
-      vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
+      storybook: ^11.0.3
+      vite: ^6.3.0 || ^7.0.0 || ^8.0.0
 
-  '@storybook/html@10.5.6':
-    resolution: {integrity: sha512-kbnjXYehkq4h6slA3svewNw4a0Nwck3oq844TkGMBf0ITLf0WBNungHRk7m0B0YXpAvXPC8Hc18ULlsVX7481w==}
+  '@storybook/html@11.0.3':
+    resolution: {integrity: sha512-ocegrC8iQFPV/T0EfpMLtFbeNQv+SI6CGPqFnHzBXOsHXO4ZJQIcFlJ9M1lT2Y4VUD/Bpvd8mbiFhJ0YxSzPhQ==}
     peerDependencies:
-      storybook: ^10.5.6
+      storybook: ^11.0.3
 
   '@storybook/icons@2.2.0':
     resolution: {integrity: sha512-FpUB/xizIrV1ILhCIYFo+TtQNN9YEoLjfcnAW0JtOXL+BcM2aisSysI0B54JMWDnljriXySBHgN6ps4s9lb75A==}
@@ -1292,11 +1268,6 @@ packages:
     resolution: {integrity: sha512-Apl27MWndoSKLNWg1dTVa8QjDJbIXBbCP3eLO27xs7g+LyijAktOFqb+CFSJQo8DIdQDjRjvMm7o9B/5behYzw==}
     peerDependencies:
       vitest: ^4
-
-  acorn@8.18.0:
-    resolution: {integrity: sha512-lGq+9yr1/GuAWaVYIHRjvvySG5/4VfKIvC8EWxStPdcDh/Ka7FG3twP6v4d5BkravUilhIAsG4Qj83t02LWUPQ==}
-    engines: {node: '>=0.4.0'}
-    hasBin: true
 
   ajv-draft-04@1.0.0:
     resolution: {integrity: sha512-mv00Te6nmYbRp5DCwclxtt7yV/joXJPGS7nM+97GdxvuttCOfgI3K4U25zboyeX0O+myI8ERluxQe5wljMmVIw==}
@@ -1703,8 +1674,8 @@ packages:
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
-  storybook@11.0.4:
-    resolution: {integrity: sha512-E2AU/jVZId9VIOszh3AuKg7tdygSOfop/UwUUrkGKCNNtpkyPdpjkUciz9m4gjAmDJN0th0VfRr0B6FY7OH27w==}
+  storybook@11.0.3:
+    resolution: {integrity: sha512-xbC8nG9rdZWpXe8L6nbZl/GGWZBR+Ib5YBivd+e7FRD8Q+HJYOcfl6u0qNbMMR1qI6nfrTE+poWpEIBxuSB1qg==}
     hasBin: true
     peerDependencies:
       '@types/react': ^18.0.0 || ^19.0.0
@@ -1773,10 +1744,6 @@ packages:
   universalify@2.0.1:
     resolution: {integrity: sha512-gptHNQghINnc/vTGIk0SOFGFNXw7JVrlRUtConJRlvaw6DuX0wO5Jeko9sWrMBhh+PsYAZ7oXAiOnf/UKogyiw==}
     engines: {node: '>= 10.0.0'}
-
-  unplugin@2.3.11:
-    resolution: {integrity: sha512-5uKD0nqiYVzlmCRs01Fhs2BdkEgBS3SAVP6ndrBsuK42iC2+JHyxM05Rm9G8+5mkmRtzMZGY8Ct5+mliZxU/Ww==}
-    engines: {node: '>=18.12.0'}
 
   vite@8.4.2:
     resolution: {integrity: sha512-d4dCHvfwICKgIMhjM/z7jeDck0b8i/Wx+gXXKNPeJ/kWiwssd8b0euHVSV1AXPJfnT/WcTIaxsueWBemexUpzw==}
@@ -1862,9 +1829,6 @@ packages:
       jsdom:
         optional: true
 
-  webpack-virtual-modules@0.6.2:
-    resolution: {integrity: sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ==}
-
   whatwg-mimetype@3.0.0:
     resolution: {integrity: sha512-nt+N2dzIutVRxARx1nghPKGv1xHikU7HKdfafKkLNLindmPU/ch3U31NOCGGA/dmPcmb1VlofO0vnKAcsm0o/Q==}
     engines: {node: '>=12'}
@@ -1874,8 +1838,8 @@ packages:
     engines: {node: '>=20.11'}
     hasBin: true
 
-  ws@8.23.2:
-    resolution: {integrity: sha512-k8Zc7HsqpROHbKpQHKLrwhmxCjtQjinQaM0+9KTmMvwl+kKvLKS3DZWvJYcBVcc1bRX0lo9T0zgVwmmclQ9V7g==}
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -2132,16 +2096,6 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
-
-  '@jridgewell/gen-mapping@0.3.13':
-    dependencies:
-      '@jridgewell/sourcemap-codec': 1.6.0
-      '@jridgewell/trace-mapping': 0.3.31
-
-  '@jridgewell/remapping@2.3.5':
-    dependencies:
-      '@jridgewell/gen-mapping': 0.3.13
-      '@jridgewell/trace-mapping': 0.3.31
 
   '@jridgewell/resolve-uri@3.1.2': {}
 
@@ -2595,11 +2549,11 @@ snapshots:
     transitivePeerDependencies:
       - '@types/node'
 
-  '@storybook/addon-vitest@10.6.2(@vitest/browser@5.1.2(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(vitest@5.1.2))(@vitest/runner@4.1.10)(react@19.2.8)(storybook@11.0.4(prettier@2.8.8)(react@19.2.8))(vitest@5.1.2)':
+  '@storybook/addon-vitest@10.6.2(@vitest/browser@5.1.2(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(vitest@5.1.2))(@vitest/runner@4.1.10)(react@19.2.8)(storybook@11.0.3(prettier@2.8.8)(react@19.2.8))(vitest@5.1.2)':
     dependencies:
       '@storybook/global': 5.0.0
       '@storybook/icons': 2.2.0(react@19.2.8)
-      storybook: 11.0.4(prettier@2.8.8)(react@19.2.8)
+      storybook: 11.0.3(prettier@2.8.8)(react@19.2.8)
     optionalDependencies:
       '@vitest/browser': 5.1.2(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/runner': 4.1.10
@@ -2607,42 +2561,23 @@ snapshots:
     transitivePeerDependencies:
       - react
 
-  '@storybook/builder-vite@10.5.6(esbuild@0.28.2)(storybook@11.0.4(prettier@2.8.8)(react@19.2.8))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))':
+  '@storybook/builder-vite@11.0.3(storybook@11.0.3(prettier@2.8.8)(react@19.2.8))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))':
     dependencies:
-      '@storybook/csf-plugin': 10.5.6(esbuild@0.28.2)(storybook@11.0.4(prettier@2.8.8)(react@19.2.8))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
-      storybook: 11.0.4(prettier@2.8.8)(react@19.2.8)
-      ts-dedent: 2.3.0
-      vite: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
-    transitivePeerDependencies:
-      - esbuild
-      - rollup
-      - webpack
-
-  '@storybook/csf-plugin@10.5.6(esbuild@0.28.2)(storybook@11.0.4(prettier@2.8.8)(react@19.2.8))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))':
-    dependencies:
-      storybook: 11.0.4(prettier@2.8.8)(react@19.2.8)
-      unplugin: 2.3.11
-    optionalDependencies:
-      esbuild: 0.28.2
+      storybook: 11.0.3(prettier@2.8.8)(react@19.2.8)
       vite: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
 
   '@storybook/global@5.0.0': {}
 
-  '@storybook/html-vite@10.5.6(esbuild@0.28.2)(storybook@11.0.4(prettier@2.8.8)(react@19.2.8))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))':
+  '@storybook/html-vite@11.0.3(storybook@11.0.3(prettier@2.8.8)(react@19.2.8))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))':
     dependencies:
-      '@storybook/builder-vite': 10.5.6(esbuild@0.28.2)(storybook@11.0.4(prettier@2.8.8)(react@19.2.8))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
-      '@storybook/html': 10.5.6(storybook@11.0.4(prettier@2.8.8)(react@19.2.8))
-      storybook: 11.0.4(prettier@2.8.8)(react@19.2.8)
+      '@storybook/builder-vite': 11.0.3(storybook@11.0.3(prettier@2.8.8)(react@19.2.8))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
+      '@storybook/html': 11.0.3(storybook@11.0.3(prettier@2.8.8)(react@19.2.8))
+      storybook: 11.0.3(prettier@2.8.8)(react@19.2.8)
       vite: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
-    transitivePeerDependencies:
-      - esbuild
-      - rollup
-      - webpack
 
-  '@storybook/html@10.5.6(storybook@11.0.4(prettier@2.8.8)(react@19.2.8))':
+  '@storybook/html@11.0.3(storybook@11.0.3(prettier@2.8.8)(react@19.2.8))':
     dependencies:
-      '@storybook/global': 5.0.0
-      storybook: 11.0.4(prettier@2.8.8)(react@19.2.8)
+      storybook: 11.0.3(prettier@2.8.8)(react@19.2.8)
       ts-dedent: 2.3.0
 
   '@storybook/icons@2.2.0(react@19.2.8)':
@@ -2859,7 +2794,7 @@ snapshots:
       sirv: 3.0.2
       tinyrainbow: 3.2.1
       vitest: 5.1.2(@types/node@26.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.1.2)(esbuild@0.28.2)(yaml@2.9.1))
-      ws: 8.23.2
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -2877,7 +2812,7 @@ snapshots:
       sirv: 3.0.2
       tinyrainbow: 3.2.1
       vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
-      ws: 8.23.2
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -2954,8 +2889,6 @@ snapshots:
       '@webcontainer/api': 1.6.4
       '@webcontainer/snapshot': 0.1.0
       vitest: 5.1.2(@types/node@26.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.1.2)(esbuild@0.28.2)(yaml@2.9.1))
-
-  acorn@8.18.0: {}
 
   ajv-draft-04@1.0.0(ajv@8.20.0):
     optionalDependencies:
@@ -3101,7 +3034,7 @@ snapshots:
       buffer-image-size: 0.6.4
       entities: 7.0.1
       whatwg-mimetype: 3.0.0
-      ws: 8.23.2
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -3361,7 +3294,7 @@ snapshots:
 
   std-env@4.3.0: {}
 
-  storybook@11.0.4(prettier@2.8.8)(react@19.2.8):
+  storybook@11.0.3(prettier@2.8.8)(react@19.2.8):
     dependencies:
       '@storybook/global': 5.0.0
       '@storybook/icons': 2.2.0(react@19.2.8)
@@ -3429,13 +3362,6 @@ snapshots:
   undici-types@8.9.0: {}
 
   universalify@2.0.1: {}
-
-  unplugin@2.3.11:
-    dependencies:
-      '@jridgewell/remapping': 2.3.5
-      acorn: 8.18.0
-      picomatch: 4.0.7
-      webpack-virtual-modules: 0.6.2
 
   vite@8.4.2(@types/node@26.1.2)(esbuild@0.28.2)(yaml@2.9.1):
     dependencies:
@@ -3513,12 +3439,10 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  webpack-virtual-modules@0.6.2: {}
-
   whatwg-mimetype@3.0.0: {}
 
   why-is-node-running@3.2.1: {}
 
-  ws@8.23.2: {}
+  ws@8.23.1: {}
 
   yaml@2.9.1: {}
