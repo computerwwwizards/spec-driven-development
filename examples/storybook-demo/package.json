@@ -11,7 +11,7 @@
     "@computerwwwizards/screenplay-storybook": "workspace:*"
   },
   "devDependencies": {
-    "@storybook/html-vite": "^10.5.6",
+    "@storybook/html-vite": "^11.0.3",
     "@storybook/addon-vitest": "^10.6.2",
     "storybook": "catalog:",
     "typescript": "^7.0.2",
