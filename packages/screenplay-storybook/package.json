@@ -44,13 +44,13 @@
     "test": "vitest --run"
   },
   "peerDependencies": {
-    "storybook": "^10.6.2"
+    "storybook": "catalog:"
   },
   "devDependencies": {
     "@microsoft/api-extractor": "^7.60.2",
     "@rslib/core": "^1.1.1",
     "happy-dom": "^21.0.4",
-    "storybook": "^10.6.2",
+    "storybook": "catalog:",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vitest": "catalog:"
