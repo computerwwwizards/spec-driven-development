@@ -41,7 +41,7 @@ jobs:
         with:
           name: pnpm-lockfile
           path: pnpm-lock.yaml
-          archive: false
+          archive: true
           retention-days: 1
 
   create-pr:
