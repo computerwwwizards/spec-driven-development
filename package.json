@@ -8,7 +8,7 @@
 		"test:spec-glue": "pnpm --filter @computerwwwizards/spec-glue test",
 		"test:screenplay-storybook": "pnpm --filter @computerwwwizards/screenplay-storybook test",
 		"example:storybook": "pnpm --filter storybook-demo example:storybook",
-		"build": "pnpm --filter './packages/*' build",
+		"build": "pnpm --filter './packages/*' build"
 	},
 	"devDependencies": {
 		"@types/node": "^26.6.11",
