@@ -9,12 +9,8 @@
 		"test:screenplay-storybook": "pnpm --filter @computerwwwizards/screenplay-storybook test",
 		"example:storybook": "pnpm --filter storybook-demo example:storybook",
 		"build": "pnpm --filter './packages/*' build",
-		"changeset": "changeset",
-		"version": "changeset version",
-		"release": "pnpm build && changeset publish"
 	},
 	"devDependencies": {
-		"@changesets/cli": "^3.1.0",
 		"@types/node": "^26.6.11",
 		"@vitest/browser-preview": "^5.1.2",
 		"@vitest/ui": "5.1.2",
