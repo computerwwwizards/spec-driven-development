@@ -11,7 +11,7 @@
 		"build": "pnpm --filter './packages/*' build"
 	},
 	"devDependencies": {
-		"@types/node": "^26.6.11",
+		"@types/node": "^26.6.12",
 		"@vitest/browser-preview": "^5.1.2",
 		"@vitest/ui": "5.1.2",
 		"@webcontainer/test": "^0.3.0",
