@@ -184,8 +184,8 @@ settings:
 catalogs:
   default:
     storybook:
-      specifier: ^11.0.3
-      version: 11.0.3
+      specifier: ^11.0.7
+      version: 11.0.7
     vitest:
       specifier: ^5.1.2
       version: 5.1.2
@@ -227,13 +227,13 @@ importers:
     devDependencies:
       '@storybook/addon-vitest':
         specifier: ^11.0.3
-        version: 11.0.3(@vitest/browser@5.1.2(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))(vitest@5.1.2))(react@19.2.8)(storybook@11.0.3(react@19.2.8))(vitest@5.1.2)
+        version: 11.0.3(@vitest/browser@5.1.2(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))(vitest@5.1.2))(react@19.2.8)(storybook@11.0.7(react@19.2.8))(vitest@5.1.2)
       '@storybook/html-vite':
         specifier: ^11.0.3
-        version: 11.0.3(storybook@11.0.3(react@19.2.8))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))
+        version: 11.0.3(storybook@11.0.7(react@19.2.8))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))
       storybook:
         specifier: 'catalog:'
-        version: 11.0.3(react@19.2.8)
+        version: 11.0.7(react@19.2.8)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -254,7 +254,7 @@ importers:
         version: 21.0.4
       storybook:
         specifier: 'catalog:'
-        version: 11.0.3(react@19.2.8)
+        version: 11.0.7(react@19.2.8)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -1704,8 +1704,8 @@ packages:
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
-  storybook@11.0.3:
-    resolution: {integrity: sha512-xbC8nG9rdZWpXe8L6nbZl/GGWZBR+Ib5YBivd+e7FRD8Q+HJYOcfl6u0qNbMMR1qI6nfrTE+poWpEIBxuSB1qg==}
+  storybook@11.0.7:
+    resolution: {integrity: sha512-3oejecD4iSB2OZEU60J9rETtvFzcUV0B9KunnAqbBDLd8sQLvESdJXNfJzqUNiFVVrpp9UhQ6Qvbj6UVTjXWIg==}
     hasBin: true
     peerDependencies:
       '@types/react': ^18.0.0 || ^19.0.0
@@ -2366,33 +2366,33 @@ snapshots:
     transitivePeerDependencies:
       - '@types/node'
 
-  '@storybook/addon-vitest@11.0.3(@vitest/browser@5.1.2(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))(vitest@5.1.2))(react@19.2.8)(storybook@11.0.3(react@19.2.8))(vitest@5.1.2)':
+  '@storybook/addon-vitest@11.0.3(@vitest/browser@5.1.2(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))(vitest@5.1.2))(react@19.2.8)(storybook@11.0.7(react@19.2.8))(vitest@5.1.2)':
     dependencies:
       '@storybook/icons': 2.2.0(react@19.2.8)
-      storybook: 11.0.3(react@19.2.8)
+      storybook: 11.0.7(react@19.2.8)
     optionalDependencies:
       '@vitest/browser': 5.1.2(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))(vitest@5.1.2)
       vitest: 5.1.2(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))
     transitivePeerDependencies:
       - react
 
-  '@storybook/builder-vite@11.0.3(storybook@11.0.3(react@19.2.8))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))':
+  '@storybook/builder-vite@11.0.3(storybook@11.0.7(react@19.2.8))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))':
     dependencies:
-      storybook: 11.0.3(react@19.2.8)
+      storybook: 11.0.7(react@19.2.8)
       vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)
 
   '@storybook/global@5.0.0': {}
 
-  '@storybook/html-vite@11.0.3(storybook@11.0.3(react@19.2.8))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))':
+  '@storybook/html-vite@11.0.3(storybook@11.0.7(react@19.2.8))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))':
     dependencies:
-      '@storybook/builder-vite': 11.0.3(storybook@11.0.3(react@19.2.8))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))
-      '@storybook/html': 11.0.3(storybook@11.0.3(react@19.2.8))
-      storybook: 11.0.3(react@19.2.8)
+      '@storybook/builder-vite': 11.0.3(storybook@11.0.7(react@19.2.8))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))
+      '@storybook/html': 11.0.3(storybook@11.0.7(react@19.2.8))
+      storybook: 11.0.7(react@19.2.8)
       vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)
 
-  '@storybook/html@11.0.3(storybook@11.0.3(react@19.2.8))':
+  '@storybook/html@11.0.3(storybook@11.0.7(react@19.2.8))':
     dependencies:
-      storybook: 11.0.3(react@19.2.8)
+      storybook: 11.0.7(react@19.2.8)
       ts-dedent: 2.3.0
 
   '@storybook/icons@2.2.0(react@19.2.8)':
@@ -3002,7 +3002,7 @@ snapshots:
 
   std-env@4.3.0: {}
 
-  storybook@11.0.3(react@19.2.8):
+  storybook@11.0.7(react@19.2.8):
     dependencies:
       '@storybook/global': 5.0.0
       '@storybook/icons': 2.2.0(react@19.2.8)
