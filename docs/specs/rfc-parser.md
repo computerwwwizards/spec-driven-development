@@ -21,12 +21,11 @@ type SpecParser = (source: string, file: string) => {
 };
 
 type SpecChecker = (ast: UncheckedFeature) =>
-  | { ok: true; feature: Feature; diagnostics: Diagnostic[] }
+  | { ok: true; feature: Feature }
   | { ok: false; diagnostics: Diagnostic[] };
 
 type Diagnostic = {
-  nodeId: NodeId; // a scenario, a concept, a step or a table row
-  severity: 'error' | 'warning';
+  nodeId: NodeId; // a scenario, a concept or a step
   message: string;
 };
 
@@ -99,7 +98,7 @@ const { ast, locations } = parseMarkdown(spec, 'cart.spec.md');
 // }
 
 const result = checkFeature(ast);
-// result → { ok: true, feature: Feature, diagnostics: [] }
+// result → { ok: true, feature: Feature }
 
 createFeature(result.feature, (Scenario) => { /* ... */ }); // ✓ Feature satisfies the Alloy model
 createFeature(ast, (Scenario) => { /* ... */ });            // ✗ type error: UncheckedFeature
@@ -107,21 +106,12 @@ createFeature(ast, (Scenario) => { /* ... */ });            // ✗ type error: U
 
 ### Error example
 
-`cart.spec.md` has two mistakes on purpose: a table row with an extra cell (line 10) and a variable with no value (line 15). Both are reported by `checkFeature`.
+`cart.spec.md` has one mistake on purpose: a variable with no value (line 6).
 
 ```md
 # Cart
 
 ## Scenarios
-
-### Add products to the cart
-1. the customer adds {product} to the cart
-
-   | product |
-   |---------|
-   | shirt   | 30 |
-
-   : Loop: products
 
 ### Empty the cart
 1. the customer adds {product} to the cart
@@ -136,35 +126,16 @@ const { ast, locations } = parseMarkdown(spec, 'cart.spec.md');
 //   scenarios: [
 //     {
 //       id: 's0',
-//       name: 'Add products to the cart',
-//       body: {
-//         mode: 'sequential',
-//         steps: [
-//           { id: 's0.0',
-//             text: [
-//               { kind: 'text', value: 'the customer adds ' },
-//               { kind: 'var', name: 'product' },
-//               { kind: 'text', value: ' to the cart' },
-//             ],
-//             bindings: {
-//               loop: { columns: ['product'], rows: [{ id: 's0.0.r0', cells: ['shirt', '30'] }] },
-//             },
-//           },
-//         ],
-//       },
-//     },
-//     {
-//       id: 's1',
 //       name: 'Empty the cart',
 //       body: {
 //         mode: 'sequential',
 //         steps: [
-//           { id: 's1.0', text: [
+//           { id: 's0.0', text: [
 //             { kind: 'text', value: 'the customer adds ' },
 //             { kind: 'var', name: 'product' },
 //             { kind: 'text', value: ' to the cart' },
 //           ] },
-//           { id: 's1.1', text: [{ kind: 'text', value: 'the customer empties the cart' }] },
+//           { id: 's0.1', text: [{ kind: 'text', value: 'the customer empties the cart' }] },
 //         ],
 //       },
 //     },
@@ -172,20 +143,16 @@ const { ast, locations } = parseMarkdown(spec, 'cart.spec.md');
 // }
 
 // locations → Map {
-//   's0'   => { file: 'cart.spec.md', line: 5, column: 1, endLine: 12, endColumn: 20 },
-//   's0.0' => { file: 'cart.spec.md', line: 6, column: 1, endLine: 12, endColumn: 20 },
-//   's0.0.r0' => { file: 'cart.spec.md', line: 10, column: 4, endLine: 10, endColumn: 20 },
-//   's1'   => { file: 'cart.spec.md', line: 14, column: 1, endLine: 16, endColumn: 33 },
-//   's1.0' => { file: 'cart.spec.md', line: 15, column: 1, endLine: 15, endColumn: 43 },
-//   's1.1' => { file: 'cart.spec.md', line: 16, column: 1, endLine: 16, endColumn: 33 },
+//   's0'   => { file: 'cart.spec.md', line: 5, column: 1, endLine: 7, endColumn: 33 },
+//   's0.0' => { file: 'cart.spec.md', line: 6, column: 1, endLine: 6, endColumn: 43 },
+//   's0.1' => { file: 'cart.spec.md', line: 7, column: 1, endLine: 7, endColumn: 33 },
 // }
 
 const result = checkFeature(ast);
 // result → {
 //   ok: false,
 //   diagnostics: [
-//     { nodeId: 's0.0.r0', severity: 'error', message: 'loop table products: row 1 has 2 cells, header has 1' },
-//     { nodeId: 's1.0', severity: 'error', message: '{product} has no value in this scope' },
+//     { nodeId: 's0.0', message: '{product} has no value in this scope' },
 //   ]
 // }
 
@@ -193,8 +160,7 @@ for (const d of result.diagnostics) {
   const where = locations.get(d.nodeId);
   console.error(`${where.file}:${where.line}`, d.message);
 }
-// cart.spec.md:10 loop table products: row 1 has 2 cells, header has 1
-// cart.spec.md:15 {product} has no value in this scope
+// cart.spec.md:6 {product} has no value in this scope
 ```
 
 ## Future possibilities
