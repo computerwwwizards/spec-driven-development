@@ -226,8 +226,8 @@ importers:
         version: link:../../packages/spec-glue
     devDependencies:
       '@storybook/addon-vitest':
-        specifier: ^11.0.7
-        version: 11.0.7(@vitest/browser@5.1.2(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))(vitest@5.1.2))(react@19.2.8)(storybook@11.0.7(react@19.2.8))(vitest@5.1.2)
+        specifier: ^11.0.8
+        version: 11.0.8(@vitest/browser@5.1.2(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))(vitest@5.1.2))(react@19.2.8)(storybook@11.0.7(react@19.2.8))(vitest@5.1.2)
       '@storybook/html-vite':
         specifier: ^11.0.7
         version: 11.0.7(storybook@11.0.7(react@19.2.8))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))
@@ -1007,12 +1007,12 @@ packages:
     resolution: {integrity: sha512-fSgQ3vfz7VGk9UrnmXbl1VHsbAmRZguTFXIQJWd14gdp2KeEB+c35NxUMeeADT9O4KLl1dmBtTrdf5n3J7LVvg==}
     engines: {node: '>=20.9.0'}
 
-  '@storybook/addon-vitest@11.0.7':
-    resolution: {integrity: sha512-9typ8UHaUSexfNYr797pBDCaCbU41nkDpOsha4vs80zr32FpfZuZhL6XSqrvgmFN+0PxJRWjXp//25Ila4j8gQ==}
+  '@storybook/addon-vitest@11.0.8':
+    resolution: {integrity: sha512-KtCSRomyZ5Xf4/A7k09XCPQx3nFoN0rogNZNzcJaPl/6d75VOduXMt7AyD9NwP2Da4GlG4KWK8zfuIMnZ5dxHw==}
     peerDependencies:
       '@vitest/browser': ^4.0.0 || ^5.0.0
       '@vitest/browser-playwright': ^4.0.0 || ^5.0.0
-      storybook: ^11.0.7
+      storybook: ^11.0.8
       vitest: ^4.0.0 || ^5.0.0
     peerDependenciesMeta:
       '@vitest/browser':
@@ -2372,7 +2372,7 @@ snapshots:
     transitivePeerDependencies:
       - '@types/node'
 
-  '@storybook/addon-vitest@11.0.7(@vitest/browser@5.1.2(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))(vitest@5.1.2))(react@19.2.8)(storybook@11.0.7(react@19.2.8))(vitest@5.1.2)':
+  '@storybook/addon-vitest@11.0.8(@vitest/browser@5.1.2(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))(vitest@5.1.2))(react@19.2.8)(storybook@11.0.7(react@19.2.8))(vitest@5.1.2)':
     dependencies:
       '@storybook/icons': 2.2.0(react@19.2.8)
       storybook: 11.0.7(react@19.2.8)
