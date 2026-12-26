@@ -3,6 +3,6 @@ packages:
   - 'examples/*'
 catalog:
   vitest: ^5.1.2
-  storybook: ^11.0.3
+  storybook: ^11.0.8
 allowBuilds:
   esbuild: false
