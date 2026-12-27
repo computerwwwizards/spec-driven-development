@@ -41,10 +41,7 @@
     "node": ">=24.19.0"
   },
   "scripts": {
-    "generate:schema": "tsp compile .",
-    "generate:types": "json2ts --input ./generated/schema/Feature --cwd ./generated/schema --output ./src/generated/ast.ts --no-additionalProperties --ignoreMinAndMaxItems",
-    "generate": "pnpm generate:schema && pnpm generate:types",
-    "build": "pnpm generate && rslib build",
+    "build": "rslib build",
     "test": "vitest --run"
   },
   "devDependencies": {

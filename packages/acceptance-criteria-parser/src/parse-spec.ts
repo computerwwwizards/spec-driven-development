@@ -1,6 +1,4 @@
-import type { Feature } from './generated/ast.ts';
-
-export type UncheckedFeature = Feature;
+export type UncheckedFeature = unknown;
 
 export type SpecParser = (source: string) => UncheckedFeature;
 
