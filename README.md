@@ -105,9 +105,9 @@ See each package's README for the full API and troubleshooting.
 > [!NOTE]
 > This project is in early development (`0.x`). APIs may change between minor versions.
 
-**Planned (experimental):** a format-agnostic **BDD Spec AST**. Specs written in Markdown, AsciiDoc, or other formats would be parsed into one shared tree that the rest of the toolchain uses. The draft definitions live in [`docs/specs`](./docs/specs):
+**Planned (experimental):** a format-agnostic **BDD Spec AST**. Specs written in Markdown, AsciiDoc, or other formats would be parsed into one shared tree that the rest of the toolchain uses. The draft definitions are:
 
-- [`ast.tsp`](./docs/specs/ast.tsp): the AST shape, in TypeSpec.
+- [`ast.tsp`](./packages/spec-by-example-parser/src/ast.tsp): the AST shape, in TypeSpec.
 - [`module-BddSpecAst.als`](./docs/specs/module-BddSpecAst.als): an Alloy model used to check the AST's invariants.
 
 These are working drafts and are not implemented yet.

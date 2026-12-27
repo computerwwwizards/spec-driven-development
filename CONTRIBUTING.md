@@ -22,7 +22,7 @@ Thanks for your interest in improving `spec-driven-development`! This guide cove
 │       └── src/create-spec-parser.ts
 ├── examples/
 │   └── storybook-demo/          # Storybook project using both packages (not published)
-├── docs/specs/                  # Draft, format-agnostic BDD Spec AST (TypeSpec + Alloy)
+├── docs/specs/                  # Alloy model of the draft BDD Spec AST
 └── .changeset/                  # Pending release notes (Changesets)
 ```
 
@@ -58,7 +58,7 @@ For significant API or behavior changes, write a short RFC next to the affected 
 
 ### The Spec AST drafts
 
-`docs/specs/ast.tsp` and `docs/specs/module-BddSpecAst.als` describe a planned format-agnostic AST. They are **drafts of assumptions**, not a binding contract. Changes to them are welcome, but keep the TypeSpec and Alloy models consistent with each other.
+`packages/spec-by-example-parser/src/ast.tsp` and `docs/specs/module-BddSpecAst.als` describe a planned format-agnostic AST. They are **drafts of assumptions**, not a binding contract. Changes to them are welcome, but keep the TypeSpec and Alloy models consistent with each other.
 
 ## Releases
 
