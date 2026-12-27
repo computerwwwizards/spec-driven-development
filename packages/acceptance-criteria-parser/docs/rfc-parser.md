@@ -53,27 +53,23 @@ const ast = parseSpec(spec);
 //   concepts: [],
 //   scenarios: [
 //     {
-//       id: 's0',
 //       name: 'Add products to the cart',
 //       bindings: {
 //         loop: {
 //           columns: ['product'],
-//           rows: [
-//             { id: 's0.r0', cells: ['shirt'] },
-//             { id: 's0.r1', cells: ['pants'] },
-//           ],
+//           rows: [['shirt'], ['pants']],
 //         },
 //       },
 //       body: {
 //         mode: 'sequential',
 //         steps: [
-//           { id: 's0.0', text: [{ kind: 'text', value: 'the cart is empty' }] },
-//           { id: 's0.1', text: [
+//           { text: [{ kind: 'text', value: 'the cart is empty' }] },
+//           { text: [
 //             { kind: 'text', value: 'the customer adds ' },
 //             { kind: 'var', name: 'product' },
 //             { kind: 'text', value: ' to the cart' },
 //           ] },
-//           { id: 's0.2', text: [
+//           { text: [
 //             { kind: 'text', value: 'the cart contains ' },
 //             { kind: 'var', name: 'product' },
 //           ] },
