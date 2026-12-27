@@ -267,6 +267,9 @@ importers:
 
   packages/spec-by-example-parser:
     devDependencies:
+      '@computerwwwizards/spec-glue':
+        specifier: workspace:*
+        version: link:../spec-glue
       '@microsoft/api-extractor':
         specifier: ^7.61.2
         version: 7.61.2(@types/node@26.6.12)

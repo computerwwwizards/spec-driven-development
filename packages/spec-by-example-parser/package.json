@@ -46,6 +46,7 @@
     "test": "vitest --run"
   },
   "devDependencies": {
+    "@computerwwwizards/spec-glue": "workspace:*",
     "@microsoft/api-extractor": "^7.61.2",
     "@rslib/core": "^1.1.4",
     "@typespec/compiler": "^1.19.0",
