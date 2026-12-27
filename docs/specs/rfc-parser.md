@@ -12,25 +12,12 @@
 
 ## Guide-level explanation
 
-### Interfaces
+### Interface
 
 ```ts
-type SpecParser = (source: string, file: string) => {
-  ast: UncheckedFeature;
-  locations: Locations;
-};
+type SpecParser = (source: string) => UncheckedFeature;
 
-type SpecChecker = (ast: UncheckedFeature) =>
-  | { ok: true; feature: Feature }
-  | { ok: false; diagnostics: Diagnostic[] };
-
-type Diagnostic = {
-  nodeId: NodeId; // a scenario, a concept or a step
-  message: string;
-};
-
-export const parseMarkdown: SpecParser = /* concrete implementation: Markdown with mdast */;
-export const checkFeature: SpecChecker = /* concrete implementation: the Alloy rules */;
+export const parseSpec: SpecParser = /* concrete implementation: Markdown with mdast */;
 ```
 
 ### Usage example
@@ -43,19 +30,24 @@ export const checkFeature: SpecChecker = /* concrete implementation: the Alloy r
 ## Scenarios
 
 ### Add products to the cart
+
+| product |
+| ------- |
+| shirt   |
+| pants   |
+
+: Loop: products
+
 1. the cart is empty
-2. the customer adds "shirt" to the cart
-3. the customer adds "pants" to the cart
-4. the cart contains "shirt" and "pants"
+2. the customer adds {product} to the cart
+3. the cart contains {product}
 ```
 
 ```ts
 import spec from './cart.spec.md?raw';
-import { parseMarkdown, checkFeature } from '@computerwwwizards/bdd-parsers';
-import createFeature from '@computerwwwizards/spec-glue';
+import { parseSpec } from '@computerwwwizards/bdd-parsers';
 
-const { ast, locations } = parseMarkdown(spec, 'cart.spec.md');
-// ast → UncheckedFeature
+const ast = parseSpec(spec);
 // ast → {
 //   title: 'Cart',
 //   concepts: [],
@@ -63,104 +55,33 @@ const { ast, locations } = parseMarkdown(spec, 'cart.spec.md');
 //     {
 //       id: 's0',
 //       name: 'Add products to the cart',
+//       bindings: {
+//         loop: {
+//           columns: ['product'],
+//           rows: [
+//             { id: 's0.r0', cells: ['shirt'] },
+//             { id: 's0.r1', cells: ['pants'] },
+//           ],
+//         },
+//       },
 //       body: {
 //         mode: 'sequential',
 //         steps: [
 //           { id: 's0.0', text: [{ kind: 'text', value: 'the cart is empty' }] },
 //           { id: 's0.1', text: [
 //             { kind: 'text', value: 'the customer adds ' },
-//             { kind: 'literal', value: 'shirt' },
-//             { kind: 'text', value: ' to the cart' },
-//           ] },
-//           { id: 's0.2', text: [
-//             { kind: 'text', value: 'the customer adds ' },
-//             { kind: 'literal', value: 'pants' },
-//             { kind: 'text', value: ' to the cart' },
-//           ] },
-//           { id: 's0.3', text: [
-//             { kind: 'text', value: 'the cart contains ' },
-//             { kind: 'literal', value: 'shirt' },
-//             { kind: 'text', value: ' and ' },
-//             { kind: 'literal', value: 'pants' },
-//           ] },
-//         ],
-//       },
-//     },
-//   ],
-// }
-
-// locations → Map {
-//   's0'   => { file: 'cart.spec.md', line: 5, column: 1, endLine: 9, endColumn: 41 },
-//   's0.0' => { file: 'cart.spec.md', line: 6, column: 1, endLine: 6, endColumn: 21 },
-//   's0.1' => { file: 'cart.spec.md', line: 7, column: 1, endLine: 7, endColumn: 41 },
-//   's0.2' => { file: 'cart.spec.md', line: 8, column: 1, endLine: 8, endColumn: 41 },
-//   's0.3' => { file: 'cart.spec.md', line: 9, column: 1, endLine: 9, endColumn: 41 },
-// }
-
-const result = checkFeature(ast);
-// result → { ok: true, feature: Feature }
-
-createFeature(result.feature, (Scenario) => { /* ... */ }); // ✓ Feature satisfies the Alloy model
-createFeature(ast, (Scenario) => { /* ... */ });            // ✗ type error: UncheckedFeature
-```
-
-### Error example
-
-`cart.spec.md` has one mistake on purpose: a variable with no value (line 6).
-
-```md
-# Cart
-
-## Scenarios
-
-### Empty the cart
-1. the customer adds {product} to the cart
-2. the customer empties the cart
-```
-
-```ts
-const { ast, locations } = parseMarkdown(spec, 'cart.spec.md');
-// ast → {
-//   title: 'Cart',
-//   concepts: [],
-//   scenarios: [
-//     {
-//       id: 's0',
-//       name: 'Empty the cart',
-//       body: {
-//         mode: 'sequential',
-//         steps: [
-//           { id: 's0.0', text: [
-//             { kind: 'text', value: 'the customer adds ' },
 //             { kind: 'var', name: 'product' },
 //             { kind: 'text', value: ' to the cart' },
 //           ] },
-//           { id: 's0.1', text: [{ kind: 'text', value: 'the customer empties the cart' }] },
+//           { id: 's0.2', text: [
+//             { kind: 'text', value: 'the cart contains ' },
+//             { kind: 'var', name: 'product' },
+//           ] },
 //         ],
 //       },
 //     },
 //   ],
 // }
-
-// locations → Map {
-//   's0'   => { file: 'cart.spec.md', line: 5, column: 1, endLine: 7, endColumn: 33 },
-//   's0.0' => { file: 'cart.spec.md', line: 6, column: 1, endLine: 6, endColumn: 43 },
-//   's0.1' => { file: 'cart.spec.md', line: 7, column: 1, endLine: 7, endColumn: 33 },
-// }
-
-const result = checkFeature(ast);
-// result → {
-//   ok: false,
-//   diagnostics: [
-//     { nodeId: 's0.0', message: '{product} has no value in this scope' },
-//   ]
-// }
-
-for (const d of result.diagnostics) {
-  const where = locations.get(d.nodeId);
-  console.error(`${where.file}:${where.line}`, d.message);
-}
-// cart.spec.md:6 {product} has no value in this scope
 ```
 
 ## Future possibilities
