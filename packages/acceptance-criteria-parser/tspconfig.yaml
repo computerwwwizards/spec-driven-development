@@ -1,0 +1,9 @@
+emit:
+  - "@typespec/json-schema"
+options:
+  "@typespec/json-schema":
+    emitter-output-dir: "{project-root}/generated/schema"
+    file-type: json
+    # json2ts names each type after its $id, which defaults to the file name.
+    file-name: "{name}"
+    emitAllModels: true

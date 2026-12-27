@@ -1,0 +1,60 @@
+{
+  "name": "@computerwwwizards/acceptance-criteria-parser",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Parses an acceptance criteria file into the format-agnostic BDD Spec AST.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./src/parse-spec.ts"
+    }
+  },
+  "license": "MIT",
+  "author": "computerwwwizards",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/computerwwwizards/spec-driven-development.git",
+    "directory": "packages/acceptance-criteria-parser"
+  },
+  "keywords": [
+    "spec",
+    "bdd",
+    "markdown",
+    "parser",
+    "ast"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "files": [
+      "dist",
+      "LICENSE"
+    ],
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    }
+  },
+  "engines": {
+    "node": ">=24.19.0"
+  },
+  "scripts": {
+    "generate:schema": "tsp compile .",
+    "generate:types": "json2ts --input ./generated/schema/Feature --cwd ./generated/schema --output ./src/generated/ast.ts --no-additionalProperties --ignoreMinAndMaxItems",
+    "generate": "pnpm generate:schema && pnpm generate:types",
+    "build": "pnpm generate && rslib build",
+    "test": "vitest --run"
+  },
+  "devDependencies": {
+    "@microsoft/api-extractor": "^7.61.2",
+    "@rslib/core": "^1.1.4",
+    "@typespec/compiler": "^1.19.0",
+    "@typespec/json-schema": "^1.19.0",
+    "json-schema-to-typescript": "^17.0.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "catalog:"
+  }
+}
