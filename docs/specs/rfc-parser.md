@@ -45,7 +45,7 @@ export const parseSpec: SpecParser = /* concrete implementation: Markdown with m
 
 ```ts
 import spec from './cart.spec.md?raw';
-import { parseSpec } from '@computerwwwizards/bdd-parsers';
+import { parseSpec } from '@computerwwwizards/acceptance-criteria-parser';
 
 const ast = parseSpec(spec);
 // ast → {
