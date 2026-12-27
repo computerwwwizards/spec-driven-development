@@ -9,14 +9,6 @@ import { parseSpec } from '@computerwwwizards/acceptance-criteria-parser';
 const ast = parseSpec(spec);
 ```
 
-## AST types
-
-The types come from [`docs/specs/ast.tsp`](../../docs/specs/ast.tsp). `pnpm generate` compiles it to JSON Schema and then to `src/generated/ast.ts`.
-
-## Acceptance criteria
-
-`src/parse-spec.test.ts` reads its cases from [`docs/specs/parse-spec.spec.md`](../../docs/specs/parse-spec.spec.md) and its files from `docs/specs/fixtures`.
-
 ## License information
 
 MIT © computerwwwizards
