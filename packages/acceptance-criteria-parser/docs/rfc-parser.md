@@ -16,7 +16,7 @@
 ```ts
 type SpecParser = (source: string) => UncheckedFeature;
 
-export const parseSpec: SpecParser = /* concrete implementation: Markdown with mdast */;
+export const parseSpec: SpecParser;
 ```
 
 ### Usage example
