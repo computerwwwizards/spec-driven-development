@@ -7,7 +7,7 @@
 
 ## Motivation
 
-1. Provide structured information for other tools in the future.
+1. Translate Specification by Example into the [AST](../../../docs/specs/ast.tsp), so a spec can be bound to an executable process without committing early to a tool such as a test runner.
 
 ## Guide-level explanation
 
