@@ -7,8 +7,7 @@
 
 ## Motivation
 
-1. Provide structured information to debug and validate before running (AOT).
-2. Provide structured information for other tools in the future.
+1. Provide structured information for other tools in the future.
 
 ## Guide-level explanation
 
