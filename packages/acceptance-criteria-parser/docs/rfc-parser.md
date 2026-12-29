@@ -1,6 +1,6 @@
 # Parser: from spec to IR
 
-- Feature Name: `acceptance-criteria-parser`
+- Feature Name: `spec-by-example-parser`
 - Start Date: 2026-12-24
 - RFC PR:
 - Issue:
@@ -44,7 +44,7 @@ export const parseSpec: SpecParser;
 
 ```ts
 import spec from './cart.spec.md?raw';
-import { parseSpec } from '@computerwwwizards/acceptance-criteria-parser';
+import { parseSpec } from '@computerwwwizards/spec-by-example-parser';
 
 const ast = parseSpec(spec);
 // ast → {
