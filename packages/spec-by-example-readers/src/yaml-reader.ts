@@ -12,7 +12,6 @@ import {
   isPair,
   isScalar,
   isSeq,
-  LineCounter,
   type Pair,
   parseDocument,
   type Scalar,
@@ -41,10 +40,13 @@ type LinesOf = (...parts: unknown[]) => SpecLines;
  */
 export function createYamlReader(): SpecReader {
   return (specText) => {
-    const lineCounter = new LineCounter();
-    const document = parseDocument(specText, { lineCounter });
+    const document = parseDocument(specText);
     const errorLines = new Set<number>();
-    const lineAt = (offset: number) => lineCounter.linePos(offset).line;
+    // YAML's own LineCounter misses the line breaks inside a token it could not read, so lines are counted here.
+    const lineBreaks = specText.matchAll(/\r\n?|\n/g);
+    const lineStarts = [0];
+    for (const lineBreak of lineBreaks) lineStarts.push(lineBreak.index + lineBreak[0].length);
+    const lineAt = (offset: number) => lineStarts.findLastIndex((start) => start <= offset) + 1;
 
     for (const { pos } of document.errors) {
       const [start, end] = pos;

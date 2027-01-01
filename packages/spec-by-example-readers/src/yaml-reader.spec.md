@@ -66,3 +66,14 @@ A step with no text is no step, as `2.` alone in Markdown, so its line is report
 * line "4" is unrecognized: "  - ''"
 * no other line is unrecognized
 * apart from the unrecognized lines, both give the same AST
+
+### Lines after a line YAML cannot read keep their numbers
+
+YAML reads `*     - the customer pays` and the line after it as one broken token, so line numbers are counted in the text itself.
+
+* the developer parses the YAML spec "free-shipping-broken-alias.spec.yaml" and its Markdown version "free-shipping.spec.md"
+* line "13" is unrecognized: "      - draft:"
+* line "14" is unrecognized: "       *     - the customer pays"
+* line "15" is unrecognized: "            - by card"
+* no other line is unrecognized
+* apart from the unrecognized lines, both give the same AST
