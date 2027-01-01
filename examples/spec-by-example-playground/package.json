@@ -7,8 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit -p tsconfig.json && vite build",
     "preview": "vite preview",
-    "test": "vitest --run",
-    "compare:readers": "vitest --run src/pandoc/compare-readers.test.ts --silent=false"
+    "test": "vitest --run"
   },
   "dependencies": {
     "@computerwwwizards/spec-by-example-parser": "workspace:*",
@@ -17,7 +16,6 @@
     "@fontsource-variable/geist-mono": "^6.0.2",
     "lucide-react": "1.96.0",
     "markdown-it": "^15.2.1",
-    "pandoc-wasm": "1.2.0",
     "react": "~19.2.9",
     "react-dom": "~19.2.9"
   },

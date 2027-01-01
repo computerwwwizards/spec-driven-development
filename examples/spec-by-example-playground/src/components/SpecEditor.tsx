@@ -8,9 +8,6 @@ type SpecEditorProps = {
   value: string;
   onChange: (value: string) => void;
   unrecognizedLines: ReadonlySet<number>;
-  /** While a stream runs, the characters already sent: their lines are tinted. */
-  sentCharacters?: number;
-  readOnly?: boolean;
   ref?: Ref<SpecEditorHandle>;
 };
 
@@ -27,8 +24,6 @@ export function SpecEditor({
   value,
   onChange,
   unrecognizedLines,
-  sentCharacters,
-  readOnly = false,
   ref,
 }: SpecEditorProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -41,9 +36,6 @@ export function SpecEditor({
   const placeholderLineCount = placeholder.split('\n').length;
   const heightInLines = value === '' ? placeholderLineCount : lineNumbers.length;
   const textHeight = heightInLines * Metrics.LineHeight + Metrics.PaddingY * 2;
-  const isStreaming = sentCharacters !== undefined;
-  const sentText = value.slice(0, sentCharacters ?? 0);
-  const sentLineCount = isStreaming ? sentText.split('\n').length : 0;
 
   useImperativeHandle(ref, () => ({
     revealLine(line) {
@@ -64,8 +56,6 @@ export function SpecEditor({
 
   const lineTint = (line: number) => {
     if (unrecognizedLines.has(line)) return 'bg-danger-soft shadow-[inset_2px_0_0_var(--danger)]';
-    if (isStreaming && line === sentLineCount) return 'bg-info-soft shadow-[inset_2px_0_0_var(--info)]';
-    if (isStreaming && line < sentLineCount) return 'bg-info-soft/60';
 
     return '';
   };
@@ -106,7 +96,6 @@ export function SpecEditor({
             ref={textareaRef}
             value={value}
             onChange={(event) => onChange(event.target.value)}
-            readOnly={readOnly}
             wrap="off"
             spellCheck={false}
             autoCapitalize="off"

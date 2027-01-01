@@ -26,8 +26,6 @@ export type Preset = {
   specText: string;
   /** What the rules look like in the caller's code, shown as written in the RFC. */
   ruleSources: string[];
-  /** Kept apart from `parseSpec` so another reader can parse with the same rules. */
-  rules: SpecRule[];
   parseSpec: ParseSpec;
 };
 
@@ -61,14 +59,14 @@ export function createPresets(): Preset[] {
   const defaultRules = packageRules.map((rule): RuleEntry => ['...defaultSpecRules()', rule]);
 
   const toPreset = (
-    fields: Omit<Preset, 'ruleSources' | 'rules' | 'parseSpec'>,
+    fields: Omit<Preset, 'ruleSources' | 'parseSpec'>,
     entries: RuleEntry[],
   ): Preset => {
     const uniqueSources = new Set(entries.map(([source]) => source));
     const rules = entries.map(([, rule]) => rule);
     const parseSpec = createSpecParser({ rules, read });
 
-    return { ...fields, ruleSources: [...uniqueSources], rules, parseSpec };
+    return { ...fields, ruleSources: [...uniqueSources], parseSpec };
   };
 
   return [
@@ -97,7 +95,7 @@ export function createPresets(): Preset[] {
         id: 'refunds',
         fileName: 'refunds.spec.md',
         label: 'Refunds',
-        summary: 'RFC example 2 · concepts, read as a stream',
+        summary: 'RFC example 2 · concepts',
         specText: refundsSpec,
       },
       refundsRules,
