@@ -1,209 +1,196 @@
-import { Braces, ChevronsUpDown, FileText, Moon, Sun } from 'lucide-react';
-import { useDeferredValue, useMemo, useRef, useState } from 'react';
-import { AstView } from './components/AstView.tsx';
-import { ProblemsView } from './components/ProblemsView.tsx';
-import { RulesView } from './components/RulesView.tsx';
-import { SpecEditor, type SpecEditorHandle } from './components/SpecEditor.tsx';
-import { Badge, IconButton, Panel, SegmentedControl } from './components/ui.tsx';
-import { createPresets, type Preset, type PresetId } from './presets.ts';
-import { createProblemReporter } from './report/problem-report.ts';
+import { createMarkdownItReader } from '@computerwwwizards/spec-by-example-readers/markdown-it';
+import { Contrast } from 'lucide-react';
+import { useDeferredValue, useMemo, useState } from 'react';
+import { AstTree } from './components/AstTree.tsx';
+import { FindingList } from './components/FindingList.tsx';
+import { ParserRules, ReportRules, RulesPane, type RuleRow } from './components/RulesPane.tsx';
+import { SpecEditor } from './components/SpecEditor.tsx';
+import { createPresets, startingWordRules, type Preset } from './presets.ts';
+import { findProblems } from './report/problem-report.ts';
+import { createWordLinter, type WordRule } from './report/word-linter.ts';
+import { createRuleParser, defaultRuleSpecs } from './rule-specs.ts';
+import { useCopied } from './use-copied.ts';
 import { useTheme } from './use-theme.ts';
 
-type ResultTab = 'ast' | 'problems' | 'rules';
+type ResultTab = 'ast' | 'report';
 
 export function App() {
   const [presets] = useState(createPresets);
   const [initial] = useState(() => readInitialState(presets));
+  const [read] = useState(createMarkdownItReader);
+  const [startingRows] = useState(createStartingRows);
+  const [startingWords] = useState(startingWordRules);
   const [preset, setPreset] = useState<Preset>(initial.preset);
   const [specText, setSpecText] = useState(initial.preset.specText);
+  const [ruleRows, setRuleRows] = useState(startingRows);
+  const [wordRules, setWordRules] = useState(startingWords);
   const [tab, setTab] = useState<ResultTab>(initial.tab);
+  const [picked, setPicked] = useState<number>();
   const { theme, toggleTheme } = useTheme();
-  const editorRef = useRef<SpecEditorHandle>(null);
+  const { copied, copy } = useCopied();
 
+  const parse = useMemo(() => {
+    const ruleSpecs = ruleRows.map(({ spec }) => spec);
+
+    return createRuleParser({ ruleSpecs, read });
+  }, [ruleRows, read]);
+  const lint = useMemo(() => createWordLinter(wordRules), [wordRules]);
   const deferredText = useDeferredValue(specText);
-  const { parseSpec } = preset;
-  const { ast, parseMs } = useMemo(() => timeParse(parseSpec, deferredText), [parseSpec, deferredText]);
-  const report = useMemo(() => createProblemReporter(parseSpec)(deferredText), [parseSpec, deferredText]);
+  const { ast, coverage } = useMemo(() => parse(deferredText), [parse, deferredText]);
+  const findings = useMemo(() => findProblems({ ast, specText: deferredText, lint }), [ast, deferredText, lint]);
   const unrecognizedLines = new Set(ast.unrecognized.map(({ line }) => line));
-  const isModified = specText !== preset.specText;
-  const problems = problemCount(report);
-  const hasProblems = problems !== '0';
-  const lineCount = specText === '' ? 0 : specText.split('\n').length;
+  const foundByRule = countByRule(findings);
+  const isAst = tab === 'ast';
+  const isBlank = specText.trim() === '';
+  const pickedFinding = picked === undefined ? undefined : findings[picked];
+  const message = emptyMessage({ isAst, isBlank, findingCount: findings.length });
 
-  const choosePreset = (id: PresetId) => {
+  const choosePreset = (id: string) => {
     const next = presets.find((each) => each.id === id);
     if (!next) return;
     setPreset(next);
     setSpecText(next.specText);
+    setPicked(undefined);
   };
 
-  const revealLine = (line: number) => editorRef.current?.revealLine(line);
+  const writeSpec = (text: string) => {
+    setSpecText(text);
+    setPicked(undefined);
+  };
+
+  const showTab = (next: ResultTab) => {
+    setTab(next);
+    setPicked(undefined);
+  };
+
+  const changeWordRules = (next: WordRule[]) => {
+    setWordRules(next);
+    setPicked(undefined);
+  };
+
+  const copyAst = () => {
+    const json = JSON.stringify(ast, null, 2);
+    copy(json);
+  };
 
   return (
-    <div className="flex min-h-full flex-col lg:h-full">
-      <header className="sticky top-0 z-30 border-b bg-background/80 backdrop-blur-md">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
-          <div className="flex min-w-0 flex-1 items-center gap-2.5">
-            <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-foreground text-background">
-              <Braces className="size-4" />
+    <div className="box-border flex min-h-dvh flex-wrap items-stretch bg-page text-ink min-[980px]:h-dvh min-[980px]:overflow-auto">
+      {isAst ? (
+        <RulesPane title="Parser rules" changed={!sameRules(ruleRows, startingRows)} onReset={() => setRuleRows(startingRows)}>
+          <ParserRules rows={ruleRows} coverage={coverage} onChange={setRuleRows} />
+        </RulesPane>
+      ) : (
+        <RulesPane title="Report rules" changed={!sameRules(wordRules, startingWords)} onReset={() => changeWordRules(startingWords)}>
+          <ReportRules wordRules={wordRules} foundByRule={foundByRule} onChange={changeWordRules} />
+        </RulesPane>
+      )}
+
+      <main className="order-1 grid min-w-0 flex-[999_1_640px] grid-cols-[repeat(auto-fit,minmax(min(380px,100%),1fr))]">
+        <section aria-label="Spec" className="flex min-w-0 flex-col border-r [--pane-height:420px] min-[980px]:[--pane-height:480px]">
+          <div className="pane-head px-4">
+            <h1 className="m-0 text-[14.4px] font-semibold">Spec</h1>
+            <select aria-label="Example" value={preset.id} onChange={(event) => choosePreset(event.target.value)} className="control max-w-[250px]">
+              {presets.map((each) => (
+                <option key={each.id} value={each.id}>
+                  {each.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="pane-body">
+            <SpecEditor
+              value={specText}
+              onChange={writeSpec}
+              unrecognizedLines={unrecognizedLines}
+              findings={isAst ? [] : findings}
+              highlight={pickedFinding?.lines}
+            />
+          </div>
+        </section>
+
+        <section aria-label="Result" className="flex min-w-0 flex-col">
+          <div className="pane-head items-stretch pr-2">
+            <div className="flex">
+              <TabButton label="AST" pressed={isAst} onClick={() => showTab('ast')} />
+              <TabButton label="Report" pressed={!isAst} onClick={() => showTab('report')} />
             </div>
-            <span className="truncate text-sm font-semibold tracking-tight">spec-by-example-parser</span>
-            <span className="text-muted-foreground/60">/</span>
-            <span className="truncate text-sm text-muted-foreground">playground</span>
-            <span className="hidden sm:inline-flex">
-              <Badge>experiment</Badge>
-            </span>
+            <div className="flex items-center">
+              {isAst && (
+                <button type="button" onClick={copyAst} className="min-h-11 cursor-pointer border-0 bg-transparent px-2.5 font-[inherit] text-[14.4px] text-ink">
+                  {copied ? 'Copied' : 'Copy JSON'}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={theme === 'dark' ? 'Use the light theme' : 'Use the dark theme'}
+                className="flex size-11 cursor-pointer items-center justify-center border-0 bg-transparent text-ink"
+              >
+                <Contrast aria-hidden className="size-4" />
+              </button>
+            </div>
           </div>
-          <IconButton
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="order-2 sm:order-3"
-          >
-            {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
-          </IconButton>
-          <div className="order-3 flex w-full flex-wrap items-center gap-2 sm:order-2 sm:w-auto">
-            <PresetPicker presets={presets} value={preset.id} onChange={choosePreset} />
+          <div className="pane-body">
+            <div className="pane-scroll box-border px-4 py-3">
+              {message ? (
+                <p className="mt-[120px] text-center text-soft">{message}</p>
+              ) : isAst ? (
+                <AstTree key={preset.id} ast={ast} />
+              ) : (
+                <FindingList findings={findings} picked={picked} onPick={setPicked} />
+              )}
+            </div>
           </div>
-        </div>
-</header>
-
-      <main className="grid flex-1 gap-3 p-3 lg:min-h-0 lg:grid-cols-2">
-        <Panel
-          className="h-[52dvh] min-h-80 lg:h-auto"
-          title={
-            <>
-              <FileText className="size-4 shrink-0 text-muted-foreground" />
-              <span className="truncate font-mono text-[12.5px]">{preset.fileName}</span>
-              {isModified && <span title="Edited" className="size-1.5 shrink-0 rounded-full bg-muted-foreground" />}
-            </>
-          }
-          actions={
-            <>
-              <span className="hidden font-mono text-[11px] text-muted-foreground tabular-nums sm:inline">
-                {lineCount} lines
-              </span>
-              {unrecognizedLines.size > 0 && <Badge tone="danger">{unrecognizedLines.size} unrecognized</Badge>}
-            </>
-          }
-        >
-          <SpecEditor
-            ref={editorRef}
-            value={specText}
-            onChange={setSpecText}
-            unrecognizedLines={unrecognizedLines}
-          />
-        </Panel>
-
-          <Panel
-            className="h-[75dvh] min-h-96 lg:h-auto"
-            title={
-              <SegmentedControl<ResultTab>
-                label="Result"
-                size="sm"
-                value={tab}
-                onChange={setTab}
-                options={[
-                  { value: 'ast', label: 'AST' },
-                  {
-                    value: 'problems',
-                    label: 'Problems',
-                    badge: <Badge tone={hasProblems ? 'danger' : 'neutral'}>{problems}</Badge>,
-                  },
-                  { value: 'rules', label: 'Rules' },
-                ]}
-              />
-            }
-            actions={
-              <>
-                <span className="hidden text-[12px] text-muted-foreground xl:inline">{preset.summary}</span>
-                <Badge>markdown-it</Badge>
-              </>
-            }
-          >
-            {tab === 'ast' && <AstView ast={ast} />}
-            {tab === 'problems' && (
-              <ProblemsView unrecognized={ast.unrecognized} report={report} onRevealLine={revealLine} />
-            )}
-            {tab === 'rules' && <RulesView ruleSources={preset.ruleSources} fileName={preset.fileName} />}
-          </Panel>
+        </section>
       </main>
-
-      <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t px-4 py-2 font-mono text-[11px] text-muted-foreground tabular-nums">
-        <span className="flex items-center gap-1.5">
-          <span className={`size-1.5 rounded-full ${hasProblems ? 'bg-danger' : 'bg-syntax-string'}`} />
-          markdown-it parsed in {parseMs.toFixed(2)} ms
-        </span>
-        <span>{pluralize(ast.concepts.length, 'concept')}</span>
-        <span>{pluralize(ast.scenarios.length, 'scenario')}</span>
-        <span>{pluralize(ast.unrecognized.length, 'unrecognized line', 'unrecognized lines')}</span>
-        <span>{pluralize(Number(problems), 'problem')}</span>
-      </footer>
     </div>
   );
 }
 
-function PresetPicker({
-  presets,
-  value,
-  onChange,
-}: {
-  presets: Preset[];
-  value: PresetId;
-  onChange: (id: PresetId) => void;
-}) {
-  const choose = (id: string) => {
-    const chosen = presets.find((each) => each.id === id);
-    if (chosen) onChange(chosen.id);
-  };
-
+function TabButton({ label, pressed, onClick }: { label: string; pressed: boolean; onClick: () => void }) {
   return (
-    <label className="relative flex min-w-0 flex-1 items-center sm:w-56 sm:flex-none">
-      <span className="sr-only">Preset</span>
-      <select
-        value={value}
-        onChange={(event) => choose(event.target.value)}
-        className="h-8 w-full min-w-0 appearance-none truncate rounded-lg border bg-card pr-8 pl-3 text-[13px] font-medium transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-      >
-        {presets.map((each) => (
-          <option key={each.id} value={each.id}>
-            {each.label}
-          </option>
-        ))}
-      </select>
-      <ChevronsUpDown className="pointer-events-none absolute right-2.5 size-3.5 text-muted-foreground" />
-    </label>
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={`cursor-pointer border-0 border-b-2 px-5 font-[inherit] text-[14.4px] ${pressed ? 'border-accent bg-on text-ink' : 'border-transparent bg-transparent text-soft'}`}
+    >
+      {label}
+    </button>
   );
 }
 
-function timeParse(parseSpec: Preset['parseSpec'], specText: string) {
-  const startedAt = performance.now();
-  const ast = parseSpec(specText);
-  const parseMs = performance.now() - startedAt;
-
-  return { ast, parseMs };
+function createStartingRows(): RuleRow[] {
+  return defaultRuleSpecs().map((spec) => ({ id: crypto.randomUUID(), spec }));
 }
 
-function problemCount(report: string): string {
-  const [heading = ''] = report.split(' ', 1);
-
-  return heading;
+/** Compares what the rules say, so a rule edited back to its start counts as unchanged. */
+function sameRules<Rule>(rules: Rule[], starting: Rule[]): boolean {
+  return JSON.stringify(rules) === JSON.stringify(starting);
 }
 
-function pluralize(count: number, singular: string, plural = `${singular}s`): string {
-  const noun = count === 1 ? singular : plural;
+function countByRule(findings: { rule: string }[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const { rule } of findings) counts.set(rule, (counts.get(rule) ?? 0) + 1);
 
-  return `${count} ${noun}`;
+  return counts;
 }
 
-/** Lets a link open a preset or a tab directly, e.g. `?preset=refunds&tab=problems`. */
+function emptyMessage({ isAst, isBlank, findingCount }: { isAst: boolean; isBlank: boolean; findingCount: number }): string {
+  if (isAst && isBlank) return 'The AST appears here as you write.';
+  if (!isAst && findingCount === 0) return 'Nothing to report.';
+
+  return '';
+}
+
+/** Lets a link open an example or the report directly, e.g. `?preset=refunds&tab=report`. */
 function readInitialState(presets: Preset[]): { preset: Preset; tab: ResultTab } {
   const params = new URLSearchParams(window.location.search);
   const presetId = params.get('preset');
-  const tabParam = params.get('tab');
   const [firstPreset] = presets;
   const found = presets.find((each) => each.id === presetId) ?? firstPreset;
-  if (!found) throw new Error('The playground has no presets');
-  const tab: ResultTab = tabParam === 'problems' || tabParam === 'rules' ? tabParam : 'ast';
+  if (!found) throw new Error('The playground has no examples');
+  const tab: ResultTab = params.get('tab') === 'report' ? 'report' : 'ast';
 
   return { preset: found, tab };
 }

@@ -224,12 +224,6 @@ importers:
       '@computerwwwizards/spec-by-example-readers':
         specifier: workspace:*
         version: link:../../packages/spec-by-example-readers
-      '@fontsource-variable/geist':
-        specifier: ^6.0.2
-        version: 6.0.2
-      '@fontsource-variable/geist-mono':
-        specifier: ^6.0.2
-        version: 6.0.2
       lucide-react:
         specifier: 1.96.0
         version: 1.96.0(@types/react@19.2.18)(react@19.2.9)
@@ -608,12 +602,6 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
-
-  '@fontsource-variable/geist-mono@6.0.2':
-    resolution: {integrity: sha512-RP9ishAvx0A6oybL9Xw+r/BmeQH7uxGfstap9KNO9UkXc4Ces+yRRoO8vW+GgFl3juKSOE0rqUGarwi07ymJPw==}
-
-  '@fontsource-variable/geist@6.0.2':
-    resolution: {integrity: sha512-3yIXCMJPy8zaLUpfw8CryHR5iM+QsVJ56BkYwpU603p3d/9m8IigayEo14uWswYzgs13+pZ3Z22BHyWCj/AdXA==}
 
   '@inquirer/ansi@2.1.2':
     resolution: {integrity: sha512-gs91nc/KlpNAEWKdSrxZ+Sqwv/IxWMXvGkORdr0gmAz1eDre1o9Y7RCusRMS78TvUyNGiy+nPjQpIsMk2FDZfg==}
@@ -2798,10 +2786,6 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
-
-  '@fontsource-variable/geist-mono@6.0.2': {}
-
-  '@fontsource-variable/geist@6.0.2': {}
 
   '@inquirer/ansi@2.1.2': {}
 

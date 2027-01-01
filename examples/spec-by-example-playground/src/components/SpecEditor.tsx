@@ -1,117 +1,127 @@
-import { useImperativeHandle, useRef, type Ref } from 'react';
+import { useEffect, useRef } from 'react';
+import type { Finding, FindingLevel } from '../report/problem-report.ts';
 
-export type SpecEditorHandle = {
-  revealLine: (line: number) => void;
-};
+type Mark = { start: number; end: number; level: FindingLevel };
 
 type SpecEditorProps = {
   value: string;
   onChange: (value: string) => void;
   unrecognizedLines: ReadonlySet<number>;
-  ref?: Ref<SpecEditorHandle>;
+  /** Findings whose words are underlined, when the report is shown. */
+  findings: readonly Finding[];
+  highlight?: { first: number; last: number };
 };
 
-const enum Metrics {
-  LineHeight = 24,
-  PaddingY = 12,
-}
-
 /**
- * A textarea sized to its content inside one scroll container, so the gutter
- * and the line highlights scroll with the text without syncing scroll events.
+ * The textarea draws no text of its own and sits over the painted lines in
+ * one grid cell, so both wrap the same way and grow together without
+ * measuring or syncing scroll.
  */
-export function SpecEditor({
-  value,
-  onChange,
-  unrecognizedLines,
-  ref,
-}: SpecEditorProps) {
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+export function SpecEditor({ value, onChange, unrecognizedLines, findings, highlight }: SpecEditorProps) {
+  const linesRef = useRef<HTMLDivElement>(null);
   const sourceLines = value.split('\n');
-  const lineNumbers = sourceLines.map((_, index) => index + 1);
-  const lineLengths = sourceLines.map((line) => line.length);
-  const longestLine = Math.max(0, ...lineLengths);
-  const placeholder = '# Title\n\nWhat the rule says, in one paragraph.\n\n## Scenarios\n\n### A scenario\n\n1. a step';
-  const placeholderLineCount = placeholder.split('\n').length;
-  const heightInLines = value === '' ? placeholderLineCount : lineNumbers.length;
-  const textHeight = heightInLines * Metrics.LineHeight + Metrics.PaddingY * 2;
+  const marksByLine = groupMarks(findings);
 
-  useImperativeHandle(ref, () => ({
-    revealLine(line) {
-      const scroller = scrollerRef.current;
-      const textarea = textareaRef.current;
-      if (!scroller || !textarea) return;
-      const lineTop = (line - 1) * Metrics.LineHeight;
-      const centeredTop = lineTop - scroller.clientHeight / 3;
-      const linesBefore = sourceLines.slice(0, line - 1);
-      const lineStart = linesBefore.reduce((offset, text) => offset + text.length + 1, 0);
-      const lineEnd = lineStart + (sourceLines[line - 1]?.length ?? 0);
-
-      scroller.scrollTo({ top: centeredTop, behavior: 'smooth' });
-      textarea.focus({ preventScroll: true });
-      textarea.setSelectionRange(lineStart, lineEnd);
-    },
-  }));
-
-  const lineTint = (line: number) => {
-    if (unrecognizedLines.has(line)) return 'bg-danger-soft shadow-[inset_2px_0_0_var(--danger)]';
-
-    return '';
-  };
+  useEffect(() => {
+    if (!highlight) return;
+    const selector = `[data-line="${highlight.first}"]`;
+    const firstLine = linesRef.current?.querySelector(selector);
+    firstLine?.scrollIntoView({ block: 'nearest' });
+  }, [highlight]);
 
   return (
-    <div ref={scrollerRef} className="absolute inset-0 overflow-auto font-mono text-[13px]">
-      <div className="flex min-h-full min-w-max">
-        <div
-          aria-hidden
-          className="sticky left-0 z-10 shrink-0 border-r bg-card pr-3 pl-4 text-right text-muted-foreground/70 select-none"
-          style={{ paddingBlock: Metrics.PaddingY }}
-        >
-          {lineNumbers.map((line) => {
+    <div className="pane-scroll font-mono text-[14px] leading-6">
+      <div className="grid min-h-full">
+        <div ref={linesRef} aria-hidden className="pointer-events-none [grid-area:1/1] py-3">
+          {sourceLines.map((text, index) => {
+            const line = index + 1;
+            const isPicked = highlight !== undefined && line >= highlight.first && line <= highlight.last;
             const isUnrecognized = unrecognizedLines.has(line);
-            const numberStyle = isUnrecognized ? 'text-danger font-medium' : '';
+            const marks = marksByLine.get(line) ?? [];
 
             return (
               <div
                 key={line}
-                className={`relative tabular-nums ${numberStyle}`}
-                style={{ height: Metrics.LineHeight, lineHeight: `${Metrics.LineHeight}px` }}
+                data-line={line}
+                className={`relative min-h-6 pr-4 pl-[60px] ${isPicked ? 'bg-on' : ''}`}
               >
-                {isUnrecognized && (
-                  <span className="absolute top-1/2 -left-2.5 size-1.5 -translate-y-1/2 rounded-full bg-danger" />
-                )}
-                {line}
+                <span
+                  className={`absolute left-0 w-11 text-right select-none ${isUnrecognized ? 'text-error' : 'text-soft'}`}
+                >
+                  {line}
+                </span>
+                <PaintedLine text={text} marks={marks} />
               </div>
             );
           })}
         </div>
-        <div className="relative flex-1">
-          <div aria-hidden className="pointer-events-none absolute inset-0" style={{ paddingBlock: Metrics.PaddingY }}>
-            {lineNumbers.map((line) => (
-              <div key={line} className={lineTint(line)} style={{ height: Metrics.LineHeight }} />
-            ))}
-          </div>
-          <textarea
-            ref={textareaRef}
-            value={value}
-            onChange={(event) => onChange(event.target.value)}
-            wrap="off"
-            spellCheck={false}
-            autoCapitalize="off"
-            autoComplete="off"
-            aria-label="Spec source"
-            placeholder={placeholder}
-            className="relative block min-w-full resize-none overflow-hidden bg-transparent px-4 whitespace-pre text-foreground caret-foreground outline-none placeholder:text-muted-foreground/50"
-            style={{
-              height: textHeight,
-              width: `calc(${longestLine}ch + 2.5rem)`,
-              paddingBlock: Metrics.PaddingY,
-              lineHeight: `${Metrics.LineHeight}px`,
-            }}
-          />
-        </div>
+        <textarea
+          aria-label="Spec text"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          spellCheck={false}
+          autoCapitalize="off"
+          autoComplete="off"
+          placeholder="# Write the title of your spec"
+          className="relative [grid-area:1/1] m-0 box-border h-full w-full resize-none overflow-hidden border-0 bg-transparent py-3 pr-4 pl-[60px] font-[inherit] wrap-anywhere whitespace-pre-wrap text-transparent caret-ink outline-offset-[-2px] placeholder:text-soft"
+        />
       </div>
     </div>
   );
+}
+
+function PaintedLine({ text, marks }: { text: string; marks: readonly Mark[] }) {
+  const pieces: { text: string; level?: FindingLevel }[] = [];
+  let at = 0;
+
+  for (const { start, end, level } of marks) {
+    if (start < at) continue;
+    pieces.push({ text: text.slice(at, start) }, { text: text.slice(start, end), level });
+    at = end;
+  }
+  pieces.push({ text: text.slice(at) });
+
+  return pieces.flatMap(({ text: pieceText, level }, pieceIndex) => {
+    const tokens = pieceText.split(/(\{[^}]+\}|"[^"]+")/).filter(Boolean);
+    const underline = level ? `underline decoration-wavy underline-offset-4 ${underlineColor(level)}` : '';
+
+    return tokens.map((token, tokenIndex) => (
+      <span
+        key={`${pieceIndex}-${tokenIndex}`}
+        className={`wrap-anywhere whitespace-pre-wrap ${tokenColor(token)} ${underline}`}
+      >
+        {token}
+      </span>
+    ));
+  });
+}
+
+function underlineColor(level: FindingLevel): string {
+  const colors: Record<FindingLevel, string> = {
+    error: 'decoration-error',
+    warning: 'decoration-warning',
+    suggestion: 'decoration-suggestion',
+  };
+
+  return colors[level];
+}
+
+function tokenColor(token: string): string {
+  if (token.startsWith('{')) return 'text-var';
+  if (token.startsWith('"')) return 'text-lit';
+
+  return 'text-ink';
+}
+
+function groupMarks(findings: readonly Finding[]): Map<number, Mark[]> {
+  const marksByLine = new Map<number, Mark[]>();
+
+  for (const { lines, span, level } of findings) {
+    if (!lines || !span) continue;
+    const marks = marksByLine.get(lines.first) ?? [];
+    marks.push({ ...span, level });
+    marksByLine.set(lines.first, marks);
+  }
+
+  return marksByLine;
 }
