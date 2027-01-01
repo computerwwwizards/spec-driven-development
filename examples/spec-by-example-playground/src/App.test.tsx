@@ -215,7 +215,7 @@ describe('the AST while the format changes', { timeout: Waiting.testMilliseconds
     const sawLoader = page.watchForLoader();
     const before = page.astPane();
 
-    for (const label of ['YAML', 'AsciiDoc', 'Markdown']) {
+    for (const label of ['YAML', 'AsciiDoc', 'Gherkin', 'JSON', 'Gauge', 'Markdown']) {
       page.chooseFormat(label);
       expect(page.astPane()).toBe(before);
       await waitForReaders();
@@ -276,10 +276,15 @@ describe('the AST while the format changes', { timeout: Waiting.testMilliseconds
     expect(sawLoader()).toBe(false);
   });
 
-  it('shows one loading line on a first visit in a format whose reader downloads', async () => {
-    const page = openPage('?format=asciidoc&preset=free-shipping');
+  it.each([
+    ['asciidoc', 'AsciiDoc'],
+    ['gherkin', 'Gherkin'],
+    ['json', 'JSON'],
+    ['gauge', 'Gauge'],
+  ])('shows one loading line on a first visit in %s, whose reader downloads', async (formatId, label) => {
+    const page = openPage(`?format=${formatId}&preset=free-shipping`);
 
-    expect(page.astPane()).toContain('Loading the AsciiDoc reader');
+    expect(page.astPane()).toContain(`Loading the ${label} reader`);
     await page.waitFor(hasAst(page));
   });
 });

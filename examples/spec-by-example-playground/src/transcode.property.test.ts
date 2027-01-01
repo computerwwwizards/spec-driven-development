@@ -114,7 +114,7 @@ function withoutUnrecognized({ unrecognized: _unrecognized, ...rest }: SpecAst) 
 
 describe('switching the format of generated specs', () => {
   let loaded: Record<FormatId, Loaded>;
-  const targets: FormatId[] = ['yaml', 'asciidoc'];
+  const targets: FormatId[] = ['yaml', 'asciidoc', 'gherkin', 'json', 'gauge'];
 
   beforeAll(async () => {
     loaded = await loadFormats();
@@ -137,28 +137,37 @@ describe('switching the format of generated specs', () => {
         expect(back).toBe(canonical);
         return;
       }
-      const lines = canonical.split('\n');
-      const kept = lines.filter((line) => back.includes(line.trim()));
+      // A step left as a comment takes its number with it, so the steps after it are numbered anew.
+      const withoutNumber = (text: string) => text.replace(/^(\s*)\d+\. /gm, '$1. ');
+      const lines = withoutNumber(canonical).split('\n');
+      const backText = withoutNumber(back);
+      const kept = lines.filter((line) => backText.includes(line.trim()));
       expect(kept).toEqual(lines);
     });
 
     await fc.assert(property, { numRuns: Runs.perDirection });
   }, Runs.timeoutMilliseconds);
 
-  it('YAML and AsciiDoc agree when a generated spec goes from one to the other', async () => {
+  it.each([
+    ['yaml', 'asciidoc'],
+    ['json', 'gauge'],
+    ['gherkin', 'json'],
+  ] as const)('%s and %s agree when a generated spec goes from one to the other', async (from, to) => {
     const property = fc.property(markdownSpecArbitrary(), (written) => {
-      const { markdown, yaml, asciidoc } = loaded;
+      const { markdown } = loaded;
+      const source = loaded[from];
+      const target = loaded[to];
       const canonical = markdown.switchTo(written, markdown.format);
       const expected = markdown.parse(canonical);
       fc.pre(expected.unrecognized.length === 0);
-      const inYaml = markdown.switchTo(canonical, yaml.format);
-      const inAsciidoc = yaml.switchTo(inYaml, asciidoc.format);
-      const asciidocAst = asciidoc.parse(inAsciidoc);
-      fc.pre(yaml.parse(inYaml).unrecognized.length === 0 && asciidocAst.unrecognized.length === 0);
-      const backToYaml = asciidoc.switchTo(inAsciidoc, yaml.format);
+      const inSource = markdown.switchTo(canonical, source.format);
+      const inTarget = source.switchTo(inSource, target.format);
+      const targetAst = target.parse(inTarget);
+      fc.pre(source.parse(inSource).unrecognized.length === 0 && targetAst.unrecognized.length === 0);
+      const backToSource = target.switchTo(inTarget, source.format);
 
-      expect(withoutUnrecognized(asciidocAst)).toEqual(withoutUnrecognized(expected));
-      expect(backToYaml).toBe(inYaml);
+      expect(withoutUnrecognized(targetAst)).toEqual(withoutUnrecognized(expected));
+      expect(backToSource).toBe(inSource);
     });
 
     await fc.assert(property, { numRuns: Runs.perDirection });

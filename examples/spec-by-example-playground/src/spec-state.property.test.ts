@@ -18,7 +18,8 @@ type Step =
   | { kind: 'readerArrives' };
 
 function stepArbitrary(presets: Preset[]) {
-  const formatIds: FormatId[] = ['markdown', 'yaml', 'asciidoc'];
+  const formats = createFormats();
+  const formatIds = formats.map(({ id }) => id);
   const presetIds = presets.map(({ id }) => id);
 
   return fc.oneof(
