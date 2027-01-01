@@ -10,12 +10,14 @@
     "test": "vitest --run"
   },
   "dependencies": {
+    "@asciidoctor/core": "^3.0.4",
     "@computerwwwizards/spec-by-example-parser": "workspace:*",
     "@computerwwwizards/spec-by-example-readers": "workspace:*",
     "lucide-react": "1.96.0",
     "markdown-it": "^15.2.1",
     "react": "~19.2.9",
-    "react-dom": "~19.2.9"
+    "react-dom": "~19.2.9",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

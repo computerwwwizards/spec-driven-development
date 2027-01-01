@@ -218,6 +218,9 @@ importers:
 
   examples/spec-by-example-playground:
     dependencies:
+      '@asciidoctor/core':
+        specifier: ^3.0.4
+        version: 3.0.4
       '@computerwwwizards/spec-by-example-parser':
         specifier: workspace:*
         version: link:../../packages/spec-by-example-parser
@@ -236,6 +239,9 @@ importers:
       react-dom:
         specifier: ~19.2.9
         version: 19.2.9(react@19.2.9)
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
     devDependencies:
       '@tailwindcss/vite':
         specifier: ^4.3.5
