@@ -118,6 +118,7 @@ function toParagraphs(pair: YamlPair, linesOf: LinesOf): SpecNode[] {
 
   if (isScalar(value)) {
     const words = wordsOf(value);
+    if (words.length === 0) return [{ kind: 'other', lines: linesOf(pair) }];
 
     return [{ kind: 'paragraph', words, lines: linesOf(pair) }];
   }
@@ -125,17 +126,20 @@ function toParagraphs(pair: YamlPair, linesOf: LinesOf): SpecNode[] {
 
   const keyLines = linesOf(key);
   const paragraphs = value.items.map((item): SpecNode => {
-    if (!isScalar(item)) return { kind: 'other', lines: linesOf(item) };
-    const words = wordsOf(item);
+    const words = isScalar(item) ? wordsOf(item) : [];
+    // A paragraph with no text is no paragraph, as in Markdown, so its line is reported.
+    if (words.length === 0) return { kind: 'other', lines: linesOf(item) };
 
     return { kind: 'paragraph', words, lines: linesOf(item) };
   });
   const keyNode: SpecNode = { kind: 'other', lines: keyLines };
-  const [first, ...rest] = paragraphs;
-  if (first?.kind !== 'paragraph') return [keyNode, ...paragraphs];
-  const lines = [...keyLines, ...first.lines];
+  // The key belongs to the first paragraph with text, so it is reported only when none has text.
+  const firstIndex = paragraphs.findIndex(({ kind }) => kind === 'paragraph');
+  if (firstIndex === -1) return [keyNode, ...paragraphs];
 
-  return [{ ...first, lines }, ...rest];
+  return paragraphs.map((paragraph, index) =>
+    index === firstIndex ? { ...paragraph, lines: [...keyLines, ...paragraph.lines] } : paragraph,
+  );
 }
 
 /** A scenario or a concept: its name is the key, and what it holds is the value. */

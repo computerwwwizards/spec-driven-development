@@ -59,3 +59,10 @@ A step with no text is no step, as `2.` alone in Markdown, so its line is report
 * line "16" is unrecognized: "      - ''"
 * no other line is unrecognized
 * apart from the unrecognized lines, both give the same AST
+
+### A description paragraph with no text is reported
+
+* the developer parses the YAML spec "free-shipping-empty-paragraph.spec.yaml" and its Markdown version "free-shipping.spec.md"
+* line "4" is unrecognized: "  - ''"
+* no other line is unrecognized
+* apart from the unrecognized lines, both give the same AST
