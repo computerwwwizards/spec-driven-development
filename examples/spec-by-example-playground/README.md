@@ -12,7 +12,3 @@ The parser reads a spec with rules, and the rules are data: a section name, a ta
 - **Report**: a separate module that reads the AST and the text and lists what is wrong: lines no rule reads, a spec without scenarios, and words to avoid. With Report open, the rules pane edits the report's own rules: the words, the message and the level. Pick a finding to see its lines.
 
 A link can open an example or the report directly: `?preset=refunds&tab=report`.
-
-```sh
-pnpm example:playground
-```
