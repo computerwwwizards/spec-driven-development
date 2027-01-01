@@ -206,14 +206,15 @@ function toList(property: JsonNode, order: SpecListOrder, stepArray: JsonNode, s
 
 /**
  * A step is a text, or a one-key object whose key is the text and whose value
- * holds its own steps and tables. Anything else keeps no text, so the rules
- * skip it and its lines are reported.
+ * holds its own steps and tables. Anything else, an empty text included,
+ * keeps no text, so the rules skip it and its lines are reported.
  */
 function toListItem(stepItem: JsonNode, source: JsonSource): { item: SpecListItem; labelLines: SpecLines } {
   if (isScalar(stepItem)) {
     const words = wordsOf(stepItem, source);
+    const labelLines = words.length > 0 ? source.linesOf(stepItem) : [];
 
-    return { item: { words, children: [] }, labelLines: source.linesOf(stepItem) };
+    return { item: { words, children: [] }, labelLines };
   }
 
   const [onlyProperty, ...extraProperties] = stepItem.type === 'object' ? (stepItem.children ?? []) : [];
