@@ -1,7 +1,7 @@
 import type { SpecAst, SpecReader } from '@computerwwwizards/spec-by-example-parser';
 import { Contrast } from 'lucide-react';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { AstTree } from './components/AstTree.tsx';
+import { AstTree, type FlippedBranches } from './components/AstTree.tsx';
 import { SpecEditor } from './components/SpecEditor.tsx';
 import { createFormats, createParser, type FormatId, type SpecFormat, transcode } from './formats.ts';
 import { createPresets, type Preset } from './presets.ts';
@@ -16,6 +16,7 @@ export function App() {
   const [preset, setPreset] = useState<Preset>(initialPreset);
   const [format, setFormat] = useState<SpecFormat>(initialFormat);
   const [specText, setSpecText] = useState(initialPreset.specTexts[initialFormat.id]);
+  const [flipped, setFlipped] = useState<FlippedBranches>({});
   const [readers, setReaders] = useState<Partial<Record<FormatId, SpecReader>>>({});
   const { theme, toggleTheme } = useTheme();
   const { copied, copy } = useCopied();
@@ -48,6 +49,7 @@ export function App() {
     if (!next) return;
     setPreset(next);
     setSpecText(next.specTexts[format.id]);
+    setFlipped({});
   };
 
   /** Only the text's format changes, so what was written stays. Reading needs the old format's reader, which is loaded by then. */
@@ -113,7 +115,7 @@ export function App() {
           </div>
           <div className="pane-body">
             <div className="pane-scroll box-border px-4 py-3">
-              <AstPane ast={ast} isBlank={isBlank} formatLabel={format.label} treeKey={preset.id} />
+              <AstPane ast={ast} isBlank={isBlank} formatLabel={format.label} flipped={flipped} onFlippedChange={setFlipped} />
             </div>
           </div>
         </section>
@@ -126,14 +128,15 @@ type AstPaneProps = {
   ast: SpecAst | undefined;
   isBlank: boolean;
   formatLabel: string;
-  treeKey: string;
+  flipped: FlippedBranches;
+  onFlippedChange: (flipped: FlippedBranches) => void;
 };
 
-function AstPane({ ast, isBlank, formatLabel, treeKey }: AstPaneProps) {
+function AstPane({ ast, isBlank, formatLabel, flipped, onFlippedChange }: AstPaneProps) {
   if (!ast) return <p className="mt-[120px] text-center text-soft">Loading the {formatLabel} reader…</p>;
   if (isBlank) return <p className="mt-[120px] text-center text-soft">The AST appears here as you write.</p>;
 
-  return <AstTree key={treeKey} ast={ast} />;
+  return <AstTree ast={ast} flipped={flipped} onFlippedChange={onFlippedChange} />;
 }
 
 type Choice = { id: string };
