@@ -296,11 +296,10 @@ importers:
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))
 
   packages/spec-by-example-readers:
-    dependencies:
+    devDependencies:
       '@bjorn3/browser_wasi_shim':
         specifier: 0.4.2
         version: 0.4.2
-    devDependencies:
       '@computerwwwizards/spec-by-example-parser':
         specifier: workspace:*
         version: link:../spec-by-example-parser

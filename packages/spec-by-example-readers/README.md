@@ -1,6 +1,6 @@
 # @computerwwwizards/spec-by-example-readers
 
-Readers that turn the text of a spec into the nodes that `@computerwwwizards/spec-by-example-parser` reads. Each reader has its own entry, and its library is an optional peer dependency: install `markdown-it` or `pandoc-wasm`, whichever reader you import.
+Readers that turn the text of a spec into the nodes that `@computerwwwizards/spec-by-example-parser` reads. Each reader has its own entry, and its library is an optional peer dependency: install `markdown-it` for the markdown-it reader, or `pandoc-wasm` and `@bjorn3/browser_wasi_shim` for the Pandoc reader.
 
 ## markdown-it
 
