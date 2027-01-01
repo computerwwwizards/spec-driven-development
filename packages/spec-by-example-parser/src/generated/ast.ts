@@ -34,6 +34,10 @@ export type Segment = TextSegment | VarRefSegment | ScalarLiteralSegment;
  */
 export interface Feature {
   title: string;
+  /**
+   * The paragraph right under the title, saying what the spec is about.
+   */
+  description?: string;
   concepts: Concept[];
   bindings?: ScopeBindings;
   /**
@@ -168,6 +172,10 @@ export interface Table {
  * literal cell values).
  */
 export interface LoopTable {
+  /**
+   * Label of the table, taken from its caption (e.g. `: Loop: orders`).
+   */
+  name?: Identifier;
   /**
    * @minItems 1
    */
