@@ -1,6 +1,4 @@
 import { readFileSync } from 'node:fs';
-import createFeature, { type StepRegistrationFn } from '@computerwwwizards/spec-glue';
-import { expect, it } from 'vitest';
 import {
   createSpecParser,
   description,
@@ -9,10 +7,33 @@ import {
   steps,
   title,
   type SpecAst,
-} from './create-spec-parser.ts';
+  type SpecReader,
+} from '@computerwwwizards/spec-by-example-parser';
+import createFeature, { type StepRegistrationFn } from '@computerwwwizards/spec-glue';
+import { describe, expect, it } from 'vitest';
+import { createMarkdownItReader } from './markdown-it-reader.ts';
+import { createNodePandocReader } from './node-pandoc-reader.ts';
 import markdown from './parse-spec.spec.md?raw';
 
-const bindSteps = (Step: StepRegistrationFn) => {
+/** Every reader must give the same AST and the same `unrecognized`, so the one spec runs once per reader. */
+function describeReader(readerName: string, createReader: () => SpecReader) {
+  describe(readerName, () => {
+    let reader: SpecReader | undefined;
+    const read: SpecReader = (specText: string) => {
+      reader ??= createReader();
+
+      return reader(specText);
+    };
+
+    for (const specScenario of createFeature(markdown).scenarios.values()) {
+      bindSteps(specScenario.Step, read);
+
+      it(specScenario.title, () => specScenario.run(), 60_000);
+    }
+  });
+}
+
+function bindSteps(Step: StepRegistrationFn, read: SpecReader) {
   const readFixture = (file: string) => {
     const fixtureUrl = new URL(`./fixtures/${file}`, import.meta.url);
 
@@ -27,7 +48,7 @@ const bindSteps = (Step: StepRegistrationFn) => {
       steps({ list: 'ordered', mode: 'sequential' }),
       loop({ table: 'Loop' }),
     ];
-    const parseSpec = createSpecParser({ rules: specRules });
+    const parseSpec = createSpecParser({ rules: specRules, read });
     const specText = readFixture(file);
     const ast = parseSpec(specText);
 
@@ -48,10 +69,7 @@ const bindSteps = (Step: StepRegistrationFn) => {
 
     expect(ast).toEqual(expectedAst);
   });
-};
-
-for (const specScenario of createFeature(markdown).scenarios.values()) {
-  bindSteps(specScenario.Step);
-
-  it(specScenario.title, () => specScenario.run());
 }
+
+describeReader('markdown-it reader', createMarkdownItReader);
+describeReader('Pandoc reader', createNodePandocReader);
