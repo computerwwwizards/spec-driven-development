@@ -5,6 +5,9 @@
   "description": "Readers that turn the text of a spec into the nodes that @computerwwwizards/spec-by-example-parser reads, one entry per reader.",
   "type": "module",
   "exports": {
+    "./asciidoc": {
+      "import": "./src/asciidoc-reader.ts"
+    },
     "./markdown-it": {
       "import": "./src/markdown-it-reader.ts"
     },
@@ -40,6 +43,10 @@
       "LICENSE"
     ],
     "exports": {
+      "./asciidoc": {
+        "types": "./dist/asciidoc-reader.d.ts",
+        "import": "./dist/asciidoc-reader.js"
+      },
       "./markdown-it": {
         "types": "./dist/markdown-it-reader.d.ts",
         "import": "./dist/markdown-it-reader.js"
@@ -66,6 +73,7 @@
     "test": "vitest --run"
   },
   "peerDependencies": {
+    "@asciidoctor/core": "^3.0.4",
     "@bjorn3/browser_wasi_shim": "^0.4.2",
     "@computerwwwizards/spec-by-example-parser": "workspace:^",
     "markdown-it": "^15.2.1",
@@ -73,6 +81,9 @@
     "yaml": "^2.9.1"
   },
   "peerDependenciesMeta": {
+    "@asciidoctor/core": {
+      "optional": true
+    },
     "@bjorn3/browser_wasi_shim": {
       "optional": true
     },
@@ -87,6 +98,7 @@
     }
   },
   "devDependencies": {
+    "@asciidoctor/core": "3.0.4",
     "@bjorn3/browser_wasi_shim": "0.4.2",
     "@computerwwwizards/spec-by-example-parser": "workspace:*",
     "@computerwwwizards/spec-glue": "workspace:*",
