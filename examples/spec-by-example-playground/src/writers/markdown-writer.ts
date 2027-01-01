@@ -21,7 +21,18 @@ function write({ nodes, sourceOf }: SpecDocument): string {
 }
 
 function uncomment(sourceLine: string): string {
-  return sourceLine.replace(/^(\s*)<!--\s?(.*?)\s?-->\s*$/, '$1$2');
+  const opening = '<!--';
+  const closing = '-->';
+  const content = sourceLine.trimStart();
+  const indent = sourceLine.slice(0, sourceLine.length - content.length);
+  const comment = content.trimEnd();
+  const isComment = comment.length >= opening.length + closing.length && comment.startsWith(opening) && comment.endsWith(closing);
+  if (!isComment) return sourceLine;
+  const inner = comment.slice(opening.length, comment.length - closing.length);
+  const withoutLeadingSpace = inner.replace(/^\s/, '');
+  const text = withoutLeadingSpace.replace(/\s$/, '');
+
+  return `${indent}${text}`;
 }
 
 function writeBlocks(nodes: readonly DocumentNode[], place: Place): string[] {
