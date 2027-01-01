@@ -1,32 +1,24 @@
+import { createSpecParser, defaultSpecRules } from '@computerwwwizards/spec-by-example-parser';
 import { createMarkdownItReader } from '@computerwwwizards/spec-by-example-readers/markdown-it';
 import { Contrast } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { AstTree } from './components/AstTree.tsx';
-import { ParserRules, RulesPane, type RuleRow } from './components/RulesPane.tsx';
 import { SpecEditor } from './components/SpecEditor.tsx';
 import { createPresets, type Preset } from './presets.ts';
-import { createRuleParser, defaultRuleSpecs } from './rule-specs.ts';
 import { useCopied } from './use-copied.ts';
 import { useTheme } from './use-theme.ts';
 
 export function App() {
   const [presets] = useState(createPresets);
   const [initialPreset] = useState(() => readInitialPreset(presets));
-  const [read] = useState(createMarkdownItReader);
-  const [startingRows] = useState(createStartingRows);
+  const [parse] = useState(createDefaultParser);
   const [preset, setPreset] = useState<Preset>(initialPreset);
   const [specText, setSpecText] = useState(initialPreset.specText);
-  const [ruleRows, setRuleRows] = useState(startingRows);
   const { theme, toggleTheme } = useTheme();
   const { copied, copy } = useCopied();
 
-  const parse = useMemo(() => {
-    const ruleSpecs = ruleRows.map(({ spec }) => spec);
-
-    return createRuleParser({ ruleSpecs, read });
-  }, [ruleRows, read]);
   const deferredText = useDeferredValue(specText);
-  const { ast, coverage } = useMemo(() => parse(deferredText), [parse, deferredText]);
+  const ast = useMemo(() => parse(deferredText), [parse, deferredText]);
   const unrecognizedLines = new Set(ast.unrecognized.map(({ line }) => line));
   const isBlank = specText.trim() === '';
 
@@ -43,12 +35,8 @@ export function App() {
   };
 
   return (
-    <div className="box-border flex min-h-dvh flex-wrap items-stretch bg-page text-ink min-[980px]:h-dvh min-[980px]:overflow-auto">
-      <RulesPane title="Parser rules" changed={!sameRules(ruleRows, startingRows)} onReset={() => setRuleRows(startingRows)}>
-        <ParserRules rows={ruleRows} coverage={coverage} onChange={setRuleRows} />
-      </RulesPane>
-
-      <main className="order-1 grid min-w-0 flex-[999_1_640px] grid-cols-[repeat(auto-fit,minmax(min(380px,100%),1fr))]">
+    <div className="box-border flex min-h-dvh bg-page text-ink min-[980px]:h-dvh min-[980px]:overflow-auto">
+      <main className="grid min-w-0 flex-1 grid-cols-[repeat(auto-fit,minmax(min(380px,100%),1fr))]">
         <section aria-label="Spec" className="flex min-w-0 flex-col border-r [--pane-height:420px] min-[980px]:[--pane-height:480px]">
           <div className="pane-head px-4">
             <h1 className="m-0 text-[14.4px] font-semibold">Spec</h1>
@@ -97,13 +85,11 @@ export function App() {
   );
 }
 
-function createStartingRows(): RuleRow[] {
-  return defaultRuleSpecs().map((spec) => ({ id: crypto.randomUUID(), spec }));
-}
+function createDefaultParser() {
+  const rules = defaultSpecRules();
+  const read = createMarkdownItReader();
 
-/** Compares what the rules say, so a rule edited back to its start counts as unchanged. */
-function sameRules(rules: RuleRow[], starting: RuleRow[]): boolean {
-  return JSON.stringify(rules) === JSON.stringify(starting);
+  return createSpecParser({ rules, read });
 }
 
 /** Lets a link open an example directly, e.g. `?preset=refunds`. */
