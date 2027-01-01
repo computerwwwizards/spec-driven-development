@@ -3,6 +3,7 @@
   "references": [
     { "path": "./packages/spec-glue" },
     { "path": "./packages/screenplay-storybook" },
+    { "path": "./packages/spec-by-example-parser" },
     { "path": "./examples/storybook-demo" }
   ]
 }

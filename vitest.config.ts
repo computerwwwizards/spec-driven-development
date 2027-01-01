@@ -5,6 +5,7 @@ export default defineConfig({
     projects: [
       'packages/spec-glue',
       'packages/screenplay-storybook',
+      'packages/spec-by-example-parser',
     ],
   },
 });
