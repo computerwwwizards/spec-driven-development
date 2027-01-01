@@ -46,14 +46,14 @@ function writeNode(node: DocumentNode, place: Place): string[] {
 
   switch (node.kind) {
     case 'title': {
-      const text = spellMarkdown(node.words);
+      const text = spellHeading(node.words);
 
       return [`# ${text}`];
     }
     case 'section': {
       const level = place.depth + 1;
       if (place.inItem || level > Markdown.DeepestHeading) return unwritable();
-      const text = spellMarkdown(node.words);
+      const text = spellHeading(node.words);
       const heading = `${'#'.repeat(level)} ${text}`;
       const childPlace = { ...place, depth: level };
       const children = writeBlocks(node.children, childPlace);
@@ -166,6 +166,13 @@ function spellMarkdown(words: readonly SpecWord[]): string {
   const spelled = spellWords(words, (word) => (word.kind === 'escaped' ? escapePunctuation(word.text) : escapeMarkdown(word.text))) ?? '';
 
   return escapeLineStart(spelled);
+}
+
+/** Markdown reads `#`s after a space at the end of a heading as its closing marks, not as text. */
+function spellHeading(words: readonly SpecWord[]): string {
+  const spelled = spellMarkdown(words);
+
+  return /(^|\s)#+$/.test(spelled) ? spelled.replace(/#$/, '\\#') : spelled;
 }
 
 /** An `_` between letters never marks emphasis, so it is left as it is. */
