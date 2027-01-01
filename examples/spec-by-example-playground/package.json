@@ -10,22 +10,18 @@
     "test": "vitest --run"
   },
   "dependencies": {
-    "@asciidoctor/core": "^3.0.4",
     "@computerwwwizards/spec-by-example-parser": "workspace:*",
     "@computerwwwizards/spec-by-example-readers": "workspace:*",
-    "jsonc-parser": "^3.3.1",
     "lucide-react": "1.96.0",
     "markdown-it": "^15.2.1",
     "react": "~19.2.9",
-    "react-dom": "~19.2.9",
-    "yaml": "^2.9.1"
+    "react-dom": "~19.2.9"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "~19.2.18",
     "@types/react-dom": "~19.2.3",
     "@vitejs/plugin-react": "^6.4.0",
-    "fast-check": "^5.0.1",
     "happy-dom": "^21.0.4",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",

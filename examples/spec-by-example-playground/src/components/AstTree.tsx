@@ -1,15 +1,6 @@
 import type { SpecAst } from '@computerwwwizards/spec-by-example-parser';
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import type { ReactNode } from 'react';
-
-/** Which branches the reader opened or closed, by path. The page keeps it, so it outlives the tree while a reader loads. */
-export type FlippedBranches = Record<string, boolean>;
-
-type AstTreeProps = {
-  ast: SpecAst;
-  flipped: FlippedBranches;
-  onFlippedChange: (flipped: FlippedBranches) => void;
-};
+import { useState, type ReactNode } from 'react';
 
 type Row =
   | { kind: 'branch'; path: string; name: string; depth: number; open: boolean; note: string }
@@ -20,9 +11,10 @@ type Row =
  * the tree shows the shape of the spec instead of every brace. After three
  * scenarios the rest start closed, so a long spec opens on its outline.
  */
-export function AstTree({ ast, flipped, onFlippedChange }: AstTreeProps) {
+export function AstTree({ ast }: { ast: SpecAst }) {
+  const [flipped, setFlipped] = useState<Record<string, boolean>>({});
   const rows = toRows(ast, flipped);
-  const flip = (path: string) => onFlippedChange({ ...flipped, [path]: !flipped[path] });
+  const flip = (path: string) => setFlipped((current) => ({ ...current, [path]: !current[path] }));
 
   return (
     <div className="font-mono text-[14px] leading-6">
@@ -53,7 +45,7 @@ export function AstTree({ ast, flipped, onFlippedChange }: AstTreeProps) {
   );
 }
 
-function toRows(ast: SpecAst, flipped: FlippedBranches): Row[] {
+function toRows(ast: SpecAst, flipped: Record<string, boolean>): Row[] {
   const rows: Row[] = [];
   const startsClosed = (path: string) => /^scenarios\.[3-9]$|^scenarios\.\d{2,}$/.test(path);
 

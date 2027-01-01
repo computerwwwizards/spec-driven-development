@@ -79,12 +79,12 @@ An order placed by 14:00 on a working day leaves the warehouse that day. An orde
 
 ### Weight over 20 kg pays 0.50 for each started kilogram
 
-| weight | cost  |
-| ------ | ----- |
-| 20.0   | 5.00  |
-| 20.1   | 5.50  |
-| 21.0   | 5.50  |
-| 21.1   | 6.00  |
+| weight | cost |
+| ------ | ---- |
+| 20.0   | 5.00 |
+| 20.1   | 5.50 |
+| 21.0   | 5.50 |
+| 21.1   | 6.00 |
 | 29.9   | 10.00 |
 
 : Loop: weights
@@ -181,11 +181,11 @@ An order placed by 14:00 on a working day leaves the warehouse that day. An orde
 
 ### A member still pays for weight and for a remote area
 
-| weight | address                     | cost |
-| ------ | --------------------------- | ---- |
-| 22.0   | a mainland street address   | 1.00 |
-| 2.0    | an address in a remote area | 8.00 |
-| 22.0   | an address in a remote area | 9.00 |
+| weight | address                      | cost  |
+| ------ | ---------------------------- | ----- |
+| 22.0   | a mainland street address    | 1.00  |
+| 2.0    | an address in a remote area  | 8.00  |
+| 22.0   | an address in a remote area  | 9.00  |
 
 : Loop: member_surcharges
 
@@ -241,11 +241,11 @@ An order placed by 14:00 on a working day leaves the warehouse that day. An orde
 
 ### An order placed by 14:00 leaves the same working day
 
-| day     | time  | leaves    |
-| ------- | ----- | --------- |
-| Tuesday | 13:59 | Tuesday   |
-| Tuesday | 14:00 | Tuesday   |
-| Tuesday | 14:01 | Wednesday |
+| day       | time  | leaves    |
+| --------- | ----- | --------- |
+| Tuesday   | 13:59 | Tuesday   |
+| Tuesday   | 14:00 | Tuesday   |
+| Tuesday   | 14:01 | Wednesday |
 
 : Loop: cutoff_times
 

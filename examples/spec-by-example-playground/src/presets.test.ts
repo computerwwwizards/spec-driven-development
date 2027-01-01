@@ -1,25 +1,15 @@
-import type { SpecAst } from '@computerwwwizards/spec-by-example-parser';
-import { describe, expect, it } from 'vitest';
-import { createFixtures } from './fixtures/fixtures.ts';
-import { createFormats, loadParser, transcode } from './formats.ts';
-import { createPresets, type Preset } from './presets.ts';
+import { createSpecParser, defaultSpecRules } from '@computerwwwizards/spec-by-example-parser';
+import { createMarkdownItReader } from '@computerwwwizards/spec-by-example-readers/markdown-it';
+import { expect, it } from 'vitest';
+import draftSpec from './fixtures/free-shipping-draft.spec.md?raw';
+import shippingRatesSpec from './fixtures/shipping-rates.spec.md?raw';
+import { createPresets } from './presets.ts';
 
-function withoutUnrecognized({ unrecognized: _unrecognized, ...rest }: SpecAst) {
-  return rest;
-}
+function createParser() {
+  const read = createMarkdownItReader();
+  const rules = defaultSpecRules();
 
-function findFixture(id: string): Preset {
-  const found = createFixtures().find((fixture) => fixture.id === id);
-  if (!found) throw new Error(`No fixture ${id}`);
-
-  return found;
-}
-
-function cleanSpecs(): Preset[] {
-  const presets = createPresets();
-  const shippingRates = findFixture('shipping-rates');
-
-  return [...presets, shippingRates];
+  return createSpecParser({ rules, read });
 }
 
 it('offers three examples, Simple first', () => {
@@ -28,71 +18,20 @@ it('offers three examples, Simple first', () => {
   expect(labels).toEqual(['Simple', 'Complex', 'Empty']);
 });
 
-describe.each(createFormats())('in $label', (format) => {
-  it('each example is the Markdown example as the writer writes it', async () => {
-    const [markdownFormat] = createFormats();
-    if (!markdownFormat) throw new Error('No Markdown format');
-    const read = await markdownFormat.loadReader();
-    const presets = createPresets();
-    const written = presets.map(({ id, specTexts }) => [id, transcode(specTexts.markdown, { read, from: markdownFormat, to: format })]);
-    const expected = presets.map(({ id, specTexts }) => [id, specTexts[format.id]]);
+it('every example and the long fixture read with no unrecognized line', () => {
+  const parse = createParser();
+  const specs = [...createPresets(), { label: 'Shipping rates', specText: shippingRatesSpec }];
+  const unrecognizedBySpec = specs.map(({ label, specText }) => [label, parse(specText).unrecognized]);
+  const expected = specs.map(({ label }) => [label, []]);
 
-    expect(written).toEqual(expected);
-  });
-
-  it('every example and the long fixture read with no unrecognized line', async () => {
-    const parse = await loadParser(format);
-    const specs = cleanSpecs();
-    const unrecognizedBySpec = specs.map(({ label, specTexts }) => [label, parse(specTexts[format.id]).unrecognized]);
-    const expected = specs.map(({ label }) => [label, []]);
-
-    expect(unrecognizedBySpec).toEqual(expected);
-  });
-
-  it('the fixture with mistakes reports lines no rule reads', async () => {
-    const parse = await loadParser(format);
-    const draft = findFixture('free-shipping-draft');
-    const { unrecognized } = parse(draft.specTexts[format.id]);
-
-    expect(unrecognized).not.toEqual([]);
-  });
+  expect(unrecognizedBySpec).toEqual(expected);
 });
 
-it('every example and fixture gives the same AST in every format, apart from the line numbers of unrecognized lines', async () => {
-  const formats = createFormats();
-  const parses = await Promise.all(formats.map(loadParser));
-  const specs = [...createPresets(), ...createFixtures()];
-  const astsBySpec = specs.map(({ label, specTexts }) => {
-    const asts = formats.map(({ id }, index) => parses[index]?.(specTexts[id]));
-    const comparable = asts.map((ast) => ast && withoutUnrecognized(ast));
-
-    return [label, comparable];
-  });
-  const expected = specs.map(({ label, specTexts }) => {
-    const markdownAst = parses[0]?.(specTexts.markdown);
-    if (!markdownAst) throw new Error('No Markdown parse');
-    const repeated = formats.map(() => withoutUnrecognized(markdownAst));
-
-    return [label, repeated];
-  });
-
-  expect(astsBySpec).toEqual(expected);
-});
-
-it('the fixture with mistakes makes the same three mistakes in every format', async () => {
-  const formats = createFormats();
-  const draft = findFixture('free-shipping-draft');
+it('the fixture with mistakes reports the three lines no rule reads', () => {
+  const parse = createParser();
   const mistakes = [/lop/i, /the shipping cost is \{shipping\} dollars/, /Shipping cost of an empty order/];
-  const foundByFormat = await Promise.all(
-    formats.map(async (format) => {
-      const parse = await loadParser(format);
-      const texts = parse(draft.specTexts[format.id]).unrecognized.map(({ text }) => text);
-      const found = mistakes.map((mistake) => texts.some((text) => mistake.test(text)));
+  const texts = parse(draftSpec).unrecognized.map(({ text }) => text);
+  const found = mistakes.map((mistake) => texts.some((text) => mistake.test(text)));
 
-      return [format.id, found];
-    }),
-  );
-  const expected = formats.map(({ id }) => [id, [true, true, true]]);
-
-  expect(foundByFormat).toEqual(expected);
+  expect(found).toEqual([true, true, true]);
 });
