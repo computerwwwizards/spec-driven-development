@@ -1,5 +1,9 @@
 import { createSpecParser, defaultSpecRules, type ParseSpec, type SpecReader } from '@computerwwwizards/spec-by-example-parser';
 import { createMarkdownItReader } from '@computerwwwizards/spec-by-example-readers/markdown-it';
+import { createAsciidocWriter } from './writers/asciidoc-writer.ts';
+import { createMarkdownWriter } from './writers/markdown-writer.ts';
+import { type SpecWriter, toSpecDocument } from './writers/spec-document.ts';
+import { createYamlWriter } from './writers/yaml-writer.ts';
 
 export type FormatId = 'markdown' | 'yaml' | 'asciidoc';
 
@@ -8,6 +12,7 @@ export type SpecFormat = {
   label: string;
   placeholder: string;
   loadReader: () => Promise<SpecReader>;
+  createWriter: () => SpecWriter;
 };
 
 /**
@@ -17,17 +22,41 @@ export type SpecFormat = {
  */
 export function createFormats(): SpecFormat[] {
   return [
-    { id: 'markdown', label: 'Markdown', placeholder: '# Write the title of your spec', loadReader: loadMarkdownReader },
-    { id: 'yaml', label: 'YAML', placeholder: 'title: Write the title of your spec', loadReader: loadYamlReader },
-    { id: 'asciidoc', label: 'AsciiDoc', placeholder: '= Write the title of your spec', loadReader: loadAsciidocReader },
+    { id: 'markdown', label: 'Markdown', placeholder: '# Write the title of your spec', loadReader: loadMarkdownReader, createWriter: createMarkdownWriter },
+    { id: 'yaml', label: 'YAML', placeholder: 'title: Write the title of your spec', loadReader: loadYamlReader, createWriter: createYamlWriter },
+    { id: 'asciidoc', label: 'AsciiDoc', placeholder: '= Write the title of your spec', loadReader: loadAsciidocReader, createWriter: createAsciidocWriter },
   ];
 }
 
 export async function loadParser(format: SpecFormat): Promise<ParseSpec> {
   const read = await format.loadReader();
+
+  return createParser(read);
+}
+
+export function createParser(read: SpecReader): ParseSpec {
   const rules = defaultSpecRules();
 
   return createSpecParser({ rules, read });
+}
+
+export type Transcoding = {
+  read: SpecReader;
+  from: SpecFormat;
+  to: SpecFormat;
+};
+
+/**
+ * Rewrites a spec in another format: the old format's reader reads it and the
+ * new format's writer writes it, so only the old reader needs to be loaded.
+ */
+export function transcode(specText: string, { read, from, to }: Transcoding): string {
+  const nodes = read(specText);
+  const { uncomment } = from.createWriter();
+  const document = toSpecDocument(nodes, specText, uncomment);
+  const { write } = to.createWriter();
+
+  return write(document);
 }
 
 async function loadMarkdownReader() {
