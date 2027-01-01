@@ -1,0 +1,89 @@
+{
+  "name": "@computerwwwizards/spec-by-example-readers",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Readers that turn the text of a spec into the nodes that @computerwwwizards/spec-by-example-parser reads, one entry per reader.",
+  "type": "module",
+  "exports": {
+    "./markdown-it": {
+      "import": "./src/markdown-it-reader.ts"
+    },
+    "./pandoc": {
+      "import": "./src/pandoc-reader.ts"
+    },
+    "./pandoc/node": {
+      "import": "./src/node-pandoc-reader.ts"
+    }
+  },
+  "license": "MIT",
+  "author": "computerwwwizards",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/computerwwwizards/spec-driven-development.git",
+    "directory": "packages/spec-by-example-readers"
+  },
+  "keywords": [
+    "spec",
+    "bdd",
+    "specification-by-example",
+    "reader",
+    "parser",
+    "ast"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "files": [
+      "dist",
+      "LICENSE"
+    ],
+    "exports": {
+      "./markdown-it": {
+        "types": "./dist/markdown-it-reader.d.ts",
+        "import": "./dist/markdown-it-reader.js"
+      },
+      "./pandoc": {
+        "types": "./dist/pandoc-reader.d.ts",
+        "import": "./dist/pandoc-reader.js"
+      },
+      "./pandoc/node": {
+        "types": "./dist/node-pandoc-reader.d.ts",
+        "import": "./dist/node-pandoc-reader.js"
+      }
+    }
+  },
+  "engines": {
+    "node": ">=24.19.0"
+  },
+  "scripts": {
+    "build": "rslib build",
+    "test": "vitest --run"
+  },
+  "dependencies": {
+    "@bjorn3/browser_wasi_shim": "0.4.2"
+  },
+  "peerDependencies": {
+    "@computerwwwizards/spec-by-example-parser": "workspace:^",
+    "markdown-it": "^15.2.1",
+    "pandoc-wasm": "^1.2.0"
+  },
+  "peerDependenciesMeta": {
+    "markdown-it": {
+      "optional": true
+    },
+    "pandoc-wasm": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@computerwwwizards/spec-by-example-parser": "workspace:*",
+    "@computerwwwizards/spec-glue": "workspace:*",
+    "@microsoft/api-extractor": "^7.61.2",
+    "@rslib/core": "^1.1.4",
+    "@types/node": "^26.6.12",
+    "markdown-it": "^15.2.1",
+    "pandoc-wasm": "1.2.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "catalog:"
+  }
+}

@@ -12,6 +12,7 @@ import {
   steps,
   title,
 } from '@computerwwwizards/spec-by-example-parser';
+import { createMarkdownItReader } from '@computerwwwizards/spec-by-example-readers/markdown-it';
 
 const specRules = [
   title(),
@@ -20,7 +21,8 @@ const specRules = [
   steps({ list: 'ordered', mode: 'sequential' }),
   loop({ table: 'Loop' }),
 ];
-const parseSpec = createSpecParser({ rules: specRules });
+const read = createMarkdownItReader();
+const parseSpec = createSpecParser({ rules: specRules, read });
 
 const ast = parseSpec(specText);
 ```

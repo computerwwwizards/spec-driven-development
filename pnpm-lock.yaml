@@ -315,10 +315,6 @@ importers:
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/spec-by-example-parser:
-    dependencies:
-      markdown-it:
-        specifier: ^15.2.1
-        version: 15.2.1
     devDependencies:
       '@computerwwwizards/spec-glue':
         specifier: workspace:*
@@ -347,6 +343,43 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/spec-by-example-readers:
+    dependencies:
+      '@bjorn3/browser_wasi_shim':
+        specifier: 0.4.2
+        version: 0.4.2
+    devDependencies:
+      '@computerwwwizards/spec-by-example-parser':
+        specifier: workspace:*
+        version: link:../spec-by-example-parser
+      '@computerwwwizards/spec-glue':
+        specifier: workspace:*
+        version: link:../spec-glue
+      '@microsoft/api-extractor':
+        specifier: ^7.61.2
+        version: 7.61.2(@types/node@26.6.12)
+      '@rslib/core':
+        specifier: ^1.1.4
+        version: 1.1.4(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(typescript@7.1.2)
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      markdown-it:
+        specifier: ^15.2.1
+        version: 15.2.1
+      pandoc-wasm:
+        specifier: 1.2.0
+        version: 1.2.0
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vite:
+        specifier: ^8.4.6
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))
 
   packages/spec-glue:
     devDependencies:

@@ -8,6 +8,7 @@
 		"test:spec-glue": "pnpm --filter @computerwwwizards/spec-glue test",
 		"test:screenplay-storybook": "pnpm --filter @computerwwwizards/screenplay-storybook test",
 		"test:spec-by-example-parser": "pnpm --filter @computerwwwizards/spec-by-example-parser test",
+		"test:spec-by-example-readers": "pnpm --filter @computerwwwizards/spec-by-example-readers test",
 		"example:storybook": "pnpm --filter storybook-demo example:storybook",
 		"example:playground": "pnpm --filter spec-by-example-playground dev",
 		"build": "pnpm --filter './packages/*' build"
