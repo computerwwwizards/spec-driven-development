@@ -5,9 +5,6 @@
   "description": "Readers that turn the text of a spec into the nodes that @computerwwwizards/spec-by-example-parser reads, one entry per reader.",
   "type": "module",
   "exports": {
-    "./asciidoc": {
-      "import": "./src/asciidoc-reader.ts"
-    },
     "./markdown-it": {
       "import": "./src/markdown-it-reader.ts"
     },
@@ -16,12 +13,6 @@
     },
     "./pandoc/node": {
       "import": "./src/node-pandoc-reader.ts"
-    },
-    "./yaml": {
-      "import": "./src/yaml-reader.ts"
-    },
-    "./json": {
-      "import": "./src/json-reader.ts"
     }
   },
   "license": "MIT",
@@ -46,10 +37,6 @@
       "LICENSE"
     ],
     "exports": {
-      "./asciidoc": {
-        "types": "./dist/asciidoc-reader.d.ts",
-        "import": "./dist/asciidoc-reader.js"
-      },
       "./markdown-it": {
         "types": "./dist/markdown-it-reader.d.ts",
         "import": "./dist/markdown-it-reader.js"
@@ -61,14 +48,6 @@
       "./pandoc/node": {
         "types": "./dist/node-pandoc-reader.d.ts",
         "import": "./dist/node-pandoc-reader.js"
-      },
-      "./yaml": {
-        "types": "./dist/yaml-reader.d.ts",
-        "import": "./dist/yaml-reader.js"
-      },
-      "./json": {
-        "types": "./dist/json-reader.d.ts",
-        "import": "./dist/json-reader.js"
       }
     }
   },
@@ -80,22 +59,13 @@
     "test": "vitest --run"
   },
   "peerDependencies": {
-    "@asciidoctor/core": "^3.0.4",
     "@bjorn3/browser_wasi_shim": "^0.4.2",
     "@computerwwwizards/spec-by-example-parser": "workspace:^",
-    "jsonc-parser": "^3.3.1",
     "markdown-it": "^15.2.1",
-    "pandoc-wasm": "^1.2.0",
-    "yaml": "^2.9.1"
+    "pandoc-wasm": "^1.2.0"
   },
   "peerDependenciesMeta": {
-    "@asciidoctor/core": {
-      "optional": true
-    },
     "@bjorn3/browser_wasi_shim": {
-      "optional": true
-    },
-    "jsonc-parser": {
       "optional": true
     },
     "markdown-it": {
@@ -103,25 +73,19 @@
     },
     "pandoc-wasm": {
       "optional": true
-    },
-    "yaml": {
-      "optional": true
     }
   },
   "devDependencies": {
-    "@asciidoctor/core": "3.0.4",
     "@bjorn3/browser_wasi_shim": "0.4.2",
     "@computerwwwizards/spec-by-example-parser": "workspace:*",
     "@computerwwwizards/spec-glue": "workspace:*",
     "@microsoft/api-extractor": "^7.61.2",
     "@rslib/core": "^1.1.4",
     "@types/node": "^26.6.12",
-    "jsonc-parser": "^3.3.1",
     "markdown-it": "^15.2.1",
     "pandoc-wasm": "1.2.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
-    "vitest": "catalog:",
-    "yaml": "^2.9.1"
+    "vitest": "catalog:"
   }
 }
