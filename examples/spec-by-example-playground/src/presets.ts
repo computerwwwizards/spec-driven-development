@@ -1,0 +1,103 @@
+import {
+  concept,
+  createSpecParser,
+  defaultSpecRules,
+  description,
+  loop,
+  scenario,
+  steps,
+  title,
+  type ParseSpec,
+  type SpecRule,
+} from '@computerwwwizards/spec-by-example-parser';
+import draftSpec from './specs/free-shipping-draft.spec.md?raw';
+import freeShippingSpec from './specs/free-shipping.spec.md?raw';
+import refundsSpec from './specs/refunds.spec.md?raw';
+
+export type PresetId = 'free-shipping' | 'refunds' | 'free-shipping-draft' | 'empty';
+
+export type Preset = {
+  id: PresetId;
+  fileName: string;
+  label: string;
+  summary: string;
+  specText: string;
+  /** What the rules look like in the caller's code, shown as written in the RFC. */
+  ruleSources: string[];
+  parseSpec: ParseSpec;
+};
+
+type RuleEntry = [source: string, rule: SpecRule];
+
+export function createPresets(): Preset[] {
+  const shippingRules: RuleEntry[] = [
+    ['title()', title()],
+    ['description()', description()],
+    ["scenario({ under: 'Scenarios' })", scenario({ under: 'Scenarios' })],
+    ["steps({ list: 'ordered', mode: 'sequential' })", steps({ list: 'ordered', mode: 'sequential' })],
+    ["loop({ table: 'Loop' })", loop({ table: 'Loop' })],
+  ];
+  const refundsRules: RuleEntry[] = [
+    ['title()', title()],
+    ['description()', description()],
+    ["concept({ under: 'Concepts' })", concept({ under: 'Concepts' })],
+    ["scenario({ under: 'Scenarios' })", scenario({ under: 'Scenarios' })],
+    ["steps({ list: 'ordered', mode: 'sequential' })", steps({ list: 'ordered', mode: 'sequential' })],
+  ];
+  const packageRules = defaultSpecRules();
+  const defaultRules = packageRules.map((rule): RuleEntry => ['...defaultSpecRules()', rule]);
+
+  const toPreset = (
+    fields: Omit<Preset, 'ruleSources' | 'parseSpec'>,
+    entries: RuleEntry[],
+  ): Preset => {
+    const uniqueSources = new Set(entries.map(([source]) => source));
+    const rules = entries.map(([, rule]) => rule);
+    const parseSpec = createSpecParser({ rules });
+
+    return { ...fields, ruleSources: [...uniqueSources], parseSpec };
+  };
+
+  return [
+    toPreset(
+      {
+        id: 'free-shipping',
+        fileName: 'free-shipping.spec.md',
+        label: 'Free shipping',
+        summary: 'RFC example 1 · a clean spec with a loop table',
+        specText: freeShippingSpec,
+      },
+      shippingRules,
+    ),
+    toPreset(
+      {
+        id: 'refunds',
+        fileName: 'refunds.spec.md',
+        label: 'Refunds',
+        summary: 'RFC example 2 · concepts, read as a stream',
+        specText: refundsSpec,
+      },
+      refundsRules,
+    ),
+    toPreset(
+      {
+        id: 'free-shipping-draft',
+        fileName: 'free-shipping-draft.spec.md',
+        label: 'Free shipping (draft)',
+        summary: 'RFC example 3 · four problems to debug',
+        specText: draftSpec,
+      },
+      shippingRules,
+    ),
+    toPreset(
+      {
+        id: 'empty',
+        fileName: 'untitled.spec.md',
+        label: 'Empty spec',
+        summary: 'Start from scratch with the default rules',
+        specText: '',
+      },
+      defaultRules,
+    ),
+  ];
+}

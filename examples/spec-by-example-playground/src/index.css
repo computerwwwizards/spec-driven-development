@@ -1,0 +1,99 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #fafafa;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --border: #e4e4e7;
+  --ring: #a1a1aa;
+  --accent: #f4f4f5;
+  --danger: #dc2626;
+  --danger-soft: rgb(220 38 38 / 0.08);
+  --danger-line: rgb(220 38 38 / 0.55);
+  --info: #2563eb;
+  --info-soft: rgb(37 99 235 / 0.07);
+  --syntax-key: #18181b;
+  --syntax-string: #047857;
+  --syntax-number: #1d4ed8;
+  --syntax-literal: #b45309;
+  --syntax-var: #7c3aed;
+}
+
+.dark {
+  --background: #000000;
+  --foreground: #fafafa;
+  --card: #0a0a0a;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+  --border: #27272a;
+  --ring: #52525b;
+  --accent: #1c1c1f;
+  --danger: #f87171;
+  --danger-soft: rgb(248 113 113 / 0.1);
+  --danger-line: rgb(248 113 113 / 0.6);
+  --info: #60a5fa;
+  --info-soft: rgb(96 165 250 / 0.08);
+  --syntax-key: #e4e4e7;
+  --syntax-string: #6ee7b7;
+  --syntax-number: #93c5fd;
+  --syntax-literal: #fcd34d;
+  --syntax-var: #c4b5fd;
+}
+
+@theme inline {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-syntax-key: var(--syntax-key);
+  --color-syntax-string: var(--syntax-string);
+  --color-syntax-number: var(--syntax-number);
+  --color-syntax-literal: var(--syntax-literal);
+  --color-syntax-var: var(--syntax-var);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'rlig' 1, 'calt' 1;
+  }
+
+  ::selection {
+    background: rgb(113 113 122 / 0.25);
+  }
+}
+
+@keyframes chunk-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}

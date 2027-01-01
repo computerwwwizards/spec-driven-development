@@ -9,6 +9,7 @@
 		"test:screenplay-storybook": "pnpm --filter @computerwwwizards/screenplay-storybook test",
 		"test:spec-by-example-parser": "pnpm --filter @computerwwwizards/spec-by-example-parser test",
 		"example:storybook": "pnpm --filter storybook-demo example:storybook",
+		"example:playground": "pnpm --filter spec-by-example-playground dev",
 		"build": "pnpm --filter './packages/*' build"
 	},
 	"devDependencies": {
