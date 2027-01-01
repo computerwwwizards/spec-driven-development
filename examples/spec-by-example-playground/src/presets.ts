@@ -10,6 +10,7 @@ import {
   type ParseSpec,
   type SpecRule,
 } from '@computerwwwizards/spec-by-example-parser';
+import { createMarkdownItReader } from '@computerwwwizards/spec-by-example-readers/markdown-it';
 import draftSpec from './specs/free-shipping-draft.spec.md?raw';
 import freeShippingSpec from './specs/free-shipping.spec.md?raw';
 import refundsSpec from './specs/refunds.spec.md?raw';
@@ -55,6 +56,7 @@ export function createPresets(): Preset[] {
     ["steps({ list: 'ordered', mode: 'sequential' })", steps({ list: 'ordered', mode: 'sequential' })],
     ["loop({ table: 'Loop' })", loop({ table: 'Loop' })],
   ];
+  const read = createMarkdownItReader();
   const packageRules = defaultSpecRules();
   const defaultRules = packageRules.map((rule): RuleEntry => ['...defaultSpecRules()', rule]);
 
@@ -64,7 +66,7 @@ export function createPresets(): Preset[] {
   ): Preset => {
     const uniqueSources = new Set(entries.map(([source]) => source));
     const rules = entries.map(([, rule]) => rule);
-    const parseSpec = createSpecParser({ rules });
+    const parseSpec = createSpecParser({ rules, read });
 
     return { ...fields, ruleSources: [...uniqueSources], rules, parseSpec };
   };

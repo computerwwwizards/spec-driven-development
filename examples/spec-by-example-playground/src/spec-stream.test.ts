@@ -8,6 +8,7 @@ import {
   title,
   type SpecAst,
 } from '@computerwwwizards/spec-by-example-parser';
+import { createMarkdownItReader } from '@computerwwwizards/spec-by-example-readers/markdown-it';
 import { expect, it } from 'vitest';
 import { toStream, type StreamOptions } from './spec-stream.ts';
 import draftSpec from './specs/free-shipping-draft.spec.md?raw';
@@ -21,8 +22,9 @@ const createRefundsParser = () => {
     scenario({ under: 'Scenarios' }),
     steps({ list: 'ordered', mode: 'sequential' }),
   ];
+  const read = createMarkdownItReader();
 
-  return createSpecParser({ rules: specRules });
+  return createSpecParser({ rules: specRules, read });
 };
 
 const streamOf = (text: string, chunkSize: number) =>
@@ -78,7 +80,9 @@ it('splits at each step with the callback of the RFC', async () => {
 });
 
 it('holds the scenarios of a broken spec and reports every unrecognized line last', async () => {
-  const parseSpec = createSpecParser({ rules: defaultSpecRules() });
+  const specRules = defaultSpecRules();
+  const read = createMarkdownItReader();
+  const parseSpec = createSpecParser({ rules: specRules, read });
   const parseStream = toStream(parseSpec);
   const specStream = streamOf(draftSpec, 5);
   const chunks = await Array.fromAsync(parseStream(specStream));

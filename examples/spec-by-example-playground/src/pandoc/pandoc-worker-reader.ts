@@ -6,7 +6,7 @@ export type PandocStatus = { kind: 'idle' } | PandocLoadStep;
 
 export type PandocRead = { nodes: SpecNode[]; convertMs: number };
 
-export type PandocReader = {
+export type PandocWorkerReader = {
   getStatus: () => PandocStatus;
   subscribe: (onChange: () => void) => () => void;
   /** Starts the download the first time; later calls do nothing. */
@@ -22,7 +22,7 @@ type PendingRead = { resolve: (read: PandocRead) => void; reject: (reason: Error
  * `read` is called, and `dispose` stops the worker so a later `load` starts
  * again from scratch.
  */
-export function createPandocReader(): PandocReader {
+export function createPandocWorkerReader(): PandocWorkerReader {
   let worker: Worker | undefined;
   let status: PandocStatus = { kind: 'idle' };
   let nextId = 0;

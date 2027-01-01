@@ -1,67 +1,50 @@
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import {
   createSpecParser,
   defaultSpecRules,
   type SpecAst,
   type SpecRule,
 } from '@computerwwwizards/spec-by-example-parser';
-import { createPandocInstance } from 'pandoc-wasm/core';
+import { createMarkdownItReader } from '@computerwwwizards/spec-by-example-readers/markdown-it';
+import { createNodePandocReader } from '@computerwwwizards/spec-by-example-readers/pandoc/node';
 import { expect, it } from 'vitest';
 import { createPresets } from '../presets.ts';
-import { readPandocJson } from './read-pandoc-json.ts';
 
 type Case = { name: string; specText: string; rules: SpecRule[] };
 
 type Difference = { name: string; ast: string[]; unrecognized: string[] };
 
 /**
- * Runs the built-in reader and the Pandoc reader over the same specs with the
- * same rules, and lists every place where the AST or `unrecognized` differs.
- * Run `pnpm compare:readers` to print the report.
+ * Runs the markdown-it reader and the Pandoc reader over the same specs with
+ * the same rules, and lists every place where the AST or `unrecognized`
+ * differs. Run `pnpm compare:readers` to print the report.
  */
-it('the Pandoc reader and the built-in reader give the same AST and the same unrecognized lines', async () => {
-  const toJson = await loadPandocInNode();
+it('the Pandoc reader and the markdown-it reader give the same AST and the same unrecognized lines', () => {
+  const readMarkdownIt = createMarkdownItReader();
+  const readPandoc = createNodePandocReader();
   const cases = collectCases();
   const differences: Difference[] = [];
 
   for (const { name, specText, rules } of cases) {
-    const pandocJson = await toJson(specText);
-    const parsedJson: unknown = JSON.parse(pandocJson);
-    const nodes = readPandocJson(parsedJson, specText);
-    const parseBuiltIn = createSpecParser({ rules });
-    const parsePandoc = createSpecParser({ rules, read: () => nodes });
-    const builtIn = parseBuiltIn(specText);
+    const parseMarkdownIt = createSpecParser({ rules, read: readMarkdownIt });
+    const parsePandoc = createSpecParser({ rules, read: readPandoc });
+    const markdownIt = parseMarkdownIt(specText);
     const pandoc = parsePandoc(specText);
-    const builtInAst = withoutUnrecognized(builtIn);
+    const markdownItAst = withoutUnrecognized(markdownIt);
     const pandocAst = withoutUnrecognized(pandoc);
-    const astDifferences = diffJson(builtInAst, pandocAst, 'ast');
-    const unrecognizedDifferences = diffUnrecognized(builtIn, pandoc);
+    const astDifferences = diffJson(markdownItAst, pandocAst, 'ast');
+    const unrecognizedDifferences = diffUnrecognized(markdownIt, pandoc);
 
     differences.push({ name, ast: astDifferences, unrecognized: unrecognizedDifferences });
   }
 
   const report = differences.map(formatDifference).join('\n');
-  console.info(`Built-in reader vs Pandoc reader\n${report}`);
+  console.info(`markdown-it reader vs Pandoc reader\n${report}`);
   const differing = differences.filter(({ ast, unrecognized }) => ast.length + unrecognized.length > 0);
   const differingNames = differing.map(({ name }) => name);
 
   expect(differingNames).toEqual([]);
 }, 60_000);
-
-async function loadPandocInNode(): Promise<(specText: string) => Promise<string>> {
-  const require = createRequire(import.meta.url);
-  const wasmPath = require.resolve('pandoc-wasm/pandoc.wasm');
-  const wasmBytes = readFileSync(wasmPath);
-  const instance = await createPandocInstance(wasmBytes);
-  const options = { from: 'commonmark+pipe_tables+sourcepos', to: 'json' };
-
-  return async (specText) => {
-    const { stdout } = await instance.convert(options, specText);
-
-    return stdout;
-  };
-}
 
 function collectCases(): Case[] {
   const presets = createPresets();
@@ -69,12 +52,12 @@ function collectCases(): Case[] {
   const shippingRules = presets.find(({ id }) => id === 'free-shipping')?.rules ?? [];
   const fixtureNames = ['free-shipping.spec.md', 'free-shipping-draft.spec.md'];
   const fixtureCases = fixtureNames.map((fileName) => {
-    const fixtureUrl = new URL(`../../../../packages/spec-by-example-parser/src/fixtures/${fileName}`, import.meta.url);
+    const fixtureUrl = new URL(`../../../../packages/spec-by-example-readers/src/fixtures/${fileName}`, import.meta.url);
     const specText = readFileSync(fixtureUrl, 'utf8');
 
     return { name: `fixture ${fileName}`, specText, rules: shippingRules };
   });
-  const packageSpecUrl = new URL('../../../../packages/spec-by-example-parser/src/parse-spec.spec.md', import.meta.url);
+  const packageSpecUrl = new URL('../../../../packages/spec-by-example-readers/src/parse-spec.spec.md', import.meta.url);
   const packageSpec = readFileSync(packageSpecUrl, 'utf8');
   const defaultRules = defaultSpecRules();
   const packageCase = { name: 'package parse-spec.spec.md', specText: packageSpec, rules: defaultRules };
@@ -115,30 +98,30 @@ function withoutUnrecognized({ unrecognized: _unrecognized, ...rest }: SpecAst):
   return rest;
 }
 
-function diffUnrecognized(builtIn: SpecAst, pandoc: SpecAst): string[] {
-  const builtInLines = builtIn.unrecognized.map(({ line }) => line);
+function diffUnrecognized(markdownIt: SpecAst, pandoc: SpecAst): string[] {
+  const markdownItLines = markdownIt.unrecognized.map(({ line }) => line);
   const pandocLines = pandoc.unrecognized.map(({ line }) => line);
-  const onlyBuiltIn = builtIn.unrecognized.filter(({ line }) => !pandocLines.includes(line));
-  const onlyPandoc = pandoc.unrecognized.filter(({ line }) => !builtInLines.includes(line));
-  const builtInNotes = onlyBuiltIn.map(({ line, text }) => `line ${line} unrecognized only by built-in: ${text}`);
+  const onlyMarkdownIt = markdownIt.unrecognized.filter(({ line }) => !pandocLines.includes(line));
+  const onlyPandoc = pandoc.unrecognized.filter(({ line }) => !markdownItLines.includes(line));
+  const markdownItNotes = onlyMarkdownIt.map(({ line, text }) => `line ${line} unrecognized only by markdown-it: ${text}`);
   const pandocNotes = onlyPandoc.map(({ line, text }) => `line ${line} unrecognized only by Pandoc: ${text}`);
 
-  return [...builtInNotes, ...pandocNotes];
+  return [...markdownItNotes, ...pandocNotes];
 }
 
-function diffJson(builtIn: unknown, pandoc: unknown, path: string): string[] {
-  if (JSON.stringify(builtIn) === JSON.stringify(pandoc)) return [];
-  const bothObjects = isObject(builtIn) && isObject(pandoc);
-  if (!bothObjects) return [`${path}: built-in ${JSON.stringify(builtIn)}, Pandoc ${JSON.stringify(pandoc)}`];
-  const builtInKeys = Object.keys(builtIn);
+function diffJson(markdownIt: unknown, pandoc: unknown, path: string): string[] {
+  if (JSON.stringify(markdownIt) === JSON.stringify(pandoc)) return [];
+  const bothObjects = isObject(markdownIt) && isObject(pandoc);
+  if (!bothObjects) return [`${path}: markdown-it ${JSON.stringify(markdownIt)}, Pandoc ${JSON.stringify(pandoc)}`];
+  const markdownItKeys = Object.keys(markdownIt);
   const pandocKeys = Object.keys(pandoc);
-  const keys = new Set([...builtInKeys, ...pandocKeys]);
+  const keys = new Set([...markdownItKeys, ...pandocKeys]);
 
   return [...keys].flatMap((key) => {
-    const builtInValue: unknown = Reflect.get(builtIn, key);
+    const markdownItValue: unknown = Reflect.get(markdownIt, key);
     const pandocValue: unknown = Reflect.get(pandoc, key);
 
-    return diffJson(builtInValue, pandocValue, `${path}.${key}`);
+    return diffJson(markdownItValue, pandocValue, `${path}.${key}`);
   });
 }
 

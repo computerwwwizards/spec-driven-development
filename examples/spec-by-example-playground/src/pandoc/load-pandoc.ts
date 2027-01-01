@@ -1,4 +1,5 @@
-import { createPandocInstance, type PandocInstance } from 'pandoc-wasm/core';
+import type { SpecReader } from '@computerwwwizards/spec-by-example-parser';
+import { createPandocReader } from '@computerwwwizards/spec-by-example-readers/pandoc';
 import type { PandocLoadStep } from './pandoc-protocol.ts';
 
 /**
@@ -11,6 +12,8 @@ const enum PandocWasmFile {
   Sha384 = 'cVp2MJEMvH2R5ySYh2ByJvCGZ+CfgLAyOeX2AxERmJY3xxQrF+V6ibtnTpasrHMb',
   JsDelivrUrl = 'https://cdn.jsdelivr.net/npm/pandoc-wasm@1.2.0/src/pandoc.wasm',
   UnpkgUrl = 'https://unpkg.com/pandoc-wasm@1.2.0/src/pandoc.wasm',
+  /** The `pandoc-version.txt` of the same tarball. */
+  PandocVersion = '3.14',
 }
 
 const enum PandocWasmSize {
@@ -19,13 +22,7 @@ const enum PandocWasmSize {
   ProgressStepBytes = 625150,
 }
 
-export type PandocConverter = {
-  pandocVersion: string;
-  /** Pandoc's JSON AST for the spec, with the line and column of each element. */
-  toJson: (specText: string) => Promise<string>;
-};
-
-export async function loadPandoc(onStep: (step: PandocLoadStep) => void): Promise<PandocConverter> {
+export async function loadPandoc(onStep: (step: PandocLoadStep) => void): Promise<SpecReader> {
   const startedAt = performance.now();
   const mirrors: string[] = [PandocWasmFile.JsDelivrUrl, PandocWasmFile.UnpkgUrl];
   const failures: string[] = [];
@@ -34,12 +31,15 @@ export async function loadPandoc(onStep: (step: PandocLoadStep) => void): Promis
     try {
       const bytes = await downloadVerified(mirror, onStep);
       onStep({ kind: 'starting', mirror });
-      const instance = await createPandocInstance(bytes);
-      const converter = toConverter(instance);
+      const pandocWasm = await WebAssembly.compile(bytes);
+      const read = createPandocReader({ pandocWasm });
+      // Pandoc starts on its first read, so reading nothing now keeps that wait out of the first spec.
+      read('');
       const loadMs = performance.now() - startedAt;
-      onStep({ kind: 'ready', mirror, pandocVersion: converter.pandocVersion, loadMs });
+      const pandocVersion: string = PandocWasmFile.PandocVersion;
+      onStep({ kind: 'ready', mirror, pandocVersion, loadMs });
 
-      return converter;
+      return read;
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
       failures.push(`${hostOf(mirror)}: ${reason}`);
@@ -49,20 +49,6 @@ export async function loadPandoc(onStep: (step: PandocLoadStep) => void): Promis
   const reason = failures.join('; ');
   onStep({ kind: 'failed', reason });
   throw new Error(reason);
-}
-
-function toConverter(instance: PandocInstance): PandocConverter {
-  const pandocVersion = instance.query({ query: 'version' });
-  const options = { from: 'commonmark+pipe_tables+sourcepos', to: 'json' };
-
-  const toJson = async (specText: string) => {
-    const { stdout, stderr } = await instance.convert(options, specText);
-    if (stdout === '') throw new Error(stderr || 'Pandoc wrote nothing');
-
-    return stdout;
-  };
-
-  return { pandocVersion, toJson };
 }
 
 async function downloadVerified(mirror: string, onStep: (step: PandocLoadStep) => void): Promise<Uint8Array<ArrayBuffer>> {

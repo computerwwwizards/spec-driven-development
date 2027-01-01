@@ -12,9 +12,11 @@
   },
   "dependencies": {
     "@computerwwwizards/spec-by-example-parser": "workspace:*",
+    "@computerwwwizards/spec-by-example-readers": "workspace:*",
     "@fontsource-variable/geist": "^6.0.2",
     "@fontsource-variable/geist-mono": "^6.0.2",
     "lucide-react": "1.96.0",
+    "markdown-it": "^15.2.1",
     "pandoc-wasm": "1.2.0",
     "react": "~19.2.9",
     "react-dom": "~19.2.9"

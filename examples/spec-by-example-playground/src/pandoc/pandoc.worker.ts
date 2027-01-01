@@ -1,6 +1,6 @@
-import { loadPandoc, type PandocConverter } from './load-pandoc.ts';
+import type { SpecReader } from '@computerwwwizards/spec-by-example-parser';
+import { loadPandoc } from './load-pandoc.ts';
 import type { PandocReply, PandocRequest } from './pandoc-protocol.ts';
-import { readPandocJson } from './read-pandoc-json.ts';
 
 /**
  * Pandoc converts synchronously once loaded, for up to tens of milliseconds a
@@ -8,7 +8,7 @@ import { readPandocJson } from './read-pandoc-json.ts';
  * the page's thread.
  */
 function servePandoc() {
-  let loading: Promise<PandocConverter> | undefined;
+  let loading: Promise<SpecReader> | undefined;
   const post = (reply: PandocReply) => self.postMessage(reply);
 
   const load = () => {
@@ -19,12 +19,10 @@ function servePandoc() {
 
   const read = async (id: number, specText: string) => {
     try {
-      const converter = await load();
+      const readSpec = await load();
       const startedAt = performance.now();
-      const pandocJson = await converter.toJson(specText);
+      const nodes = readSpec(specText);
       const convertMs = performance.now() - startedAt;
-      const parsedJson: unknown = JSON.parse(pandocJson);
-      const nodes = readPandocJson(parsedJson, specText);
       post({ kind: 'read', id, nodes, convertMs });
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);

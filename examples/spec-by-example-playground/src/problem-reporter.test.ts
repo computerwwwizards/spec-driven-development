@@ -6,6 +6,7 @@ import {
   steps,
   title,
 } from '@computerwwwizards/spec-by-example-parser';
+import { createMarkdownItReader } from '@computerwwwizards/spec-by-example-readers/markdown-it';
 import { expect, it } from 'vitest';
 import { createProblemReporter } from './problem-reporter.ts';
 import draftSpec from './specs/free-shipping-draft.spec.md?raw';
@@ -19,7 +20,8 @@ const createReporter = () => {
     steps({ list: 'ordered', mode: 'sequential' }),
     loop({ table: 'Loop' }),
   ];
-  const parseSpec = createSpecParser({ rules: specRules });
+  const read = createMarkdownItReader();
+  const parseSpec = createSpecParser({ rules: specRules, read });
 
   return createProblemReporter(parseSpec);
 };

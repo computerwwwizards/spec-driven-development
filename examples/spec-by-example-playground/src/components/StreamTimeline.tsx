@@ -21,7 +21,7 @@ const enum Scale {
  * waited for the last byte and parsed once.
  */
 export function StreamTimeline({ timings, activeReader, readerLabels, elapsedMs }: StreamTimelineProps) {
-  const readers: ReaderId[] = ['pandoc', 'built-in'];
+  const readers: ReaderId[] = ['pandoc', 'markdown-it'];
   const ends = readers.flatMap((reader) => {
     const timing = timings[reader];
 

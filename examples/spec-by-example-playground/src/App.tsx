@@ -6,7 +6,7 @@ import { RulesView } from './components/RulesView.tsx';
 import { SpecEditor, type SpecEditorHandle } from './components/SpecEditor.tsx';
 import { StreamView } from './components/StreamView.tsx';
 import { Badge, IconButton, Panel, SegmentedControl } from './components/ui.tsx';
-import type { PandocStatus } from './pandoc/pandoc-reader.ts';
+import type { PandocStatus } from './pandoc/pandoc-worker-reader.ts';
 import { createPresets, type Preset, type PresetId } from './presets.ts';
 import { describeProblems } from './problem-reporter.ts';
 import { createPandocParse, type ReaderId } from './reader-choice.ts';
@@ -39,14 +39,14 @@ export function App() {
     [isPandocReady, pandocReader, rules],
   );
   const wantedPandocParse = chosenReader === 'pandoc' ? pandocParse : undefined;
-  const builtInParsed = useMemo(() => timeParse(parseSpec, deferredText), [parseSpec, deferredText]);
+  const markdownItParsed = useMemo(() => timeParse(parseSpec, deferredText), [parseSpec, deferredText]);
   const pandocParsed = useAsyncParse(wantedPandocParse, deferredText);
-  const shownReader: ReaderId = pandocParsed ? 'pandoc' : 'built-in';
-  const { ast, parseMs } = pandocParsed ?? builtInParsed;
-  const streamReader: ReaderId = wantedPandocParse ? 'pandoc' : 'built-in';
+  const shownReader: ReaderId = pandocParsed ? 'pandoc' : 'markdown-it';
+  const { ast, parseMs } = pandocParsed ?? markdownItParsed;
+  const streamReader: ReaderId = wantedPandocParse ? 'pandoc' : 'markdown-it';
   const streamParse = wantedPandocParse ?? parseSpec;
   const pandocVersion = pandocStatus.kind === 'ready' ? pandocStatus.pandocVersion : '3.14';
-  const readerLabels: Record<ReaderId, string> = { pandoc: `Pandoc ${pandocVersion}`, 'built-in': 'Built-in' };
+  const readerLabels: Record<ReaderId, string> = { pandoc: `Pandoc ${pandocVersion}`, 'markdown-it': 'markdown-it' };
   const report = useMemo(() => describeProblems(ast), [ast]);
   const unrecognizedLines = new Set(ast.unrecognized.map(({ line }) => line));
   const isModified = specText !== preset.specText;
@@ -110,7 +110,7 @@ export function App() {
               onChange={chooseReader}
               options={[
                 { value: 'pandoc', label: 'Pandoc', badge: <PandocBadge status={pandocStatus} /> },
-                { value: 'built-in', label: 'Built-in' },
+                { value: 'markdown-it', label: 'markdown-it' },
               ]}
             />
             <SegmentedControl<View>
@@ -279,7 +279,7 @@ function pluralize(count: number, singular: string, plural = `${singular}s`): st
   return `${count} ${noun}`;
 }
 
-/** Lets a link open a preset, a view, a tab or a reader directly, e.g. `?preset=refunds&view=stream&reader=built-in`. */
+/** Lets a link open a preset, a view, a tab or a reader directly, e.g. `?preset=refunds&view=stream&reader=markdown-it`. */
 function readInitialState(presets: Preset[]): { preset: Preset; view: View; tab: ResultTab; reader: ReaderId } {
   const params = new URLSearchParams(window.location.search);
   const presetId = params.get('preset');
@@ -291,7 +291,7 @@ function readInitialState(presets: Preset[]): { preset: Preset; view: View; tab:
   if (!found) throw new Error('The playground has no presets');
   const view: View = viewParam === 'stream' ? 'stream' : 'parse';
   const tab: ResultTab = tabParam === 'problems' || tabParam === 'rules' ? tabParam : 'ast';
-  const reader: ReaderId = readerParam === 'built-in' ? 'built-in' : 'pandoc';
+  const reader: ReaderId = readerParam === 'markdown-it' ? 'markdown-it' : 'pandoc';
 
   return { preset: found, view, tab, reader };
 }
@@ -309,7 +309,7 @@ function PandocBadge({ status }: { status: PandocStatus }) {
   );
 }
 
-/** Says what the page is waiting for, so the built-in reader shown meanwhile is not mistaken for Pandoc. */
+/** Says what the page is waiting for, so the markdown-it reader shown meanwhile is not mistaken for Pandoc. */
 function PandocStatusBar({ status }: { status: PandocStatus }) {
   if (status.kind === 'ready') return null;
 
@@ -318,7 +318,7 @@ function PandocStatusBar({ status }: { status: PandocStatus }) {
       <div role="status" className="flex items-start gap-2 border-t bg-danger-soft px-4 py-1.5 text-[12px] text-danger">
         <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
         <span className="min-w-0 break-words">
-          Pandoc could not load, so the built-in reader is used. <span className="font-mono text-[11px]">{status.reason}</span>
+          Pandoc could not load, so the markdown-it reader is used. <span className="font-mono text-[11px]">{status.reason}</span>
         </span>
       </div>
     );
@@ -344,7 +344,7 @@ function PandocStatusBar({ status }: { status: PandocStatus }) {
           <LoaderCircle aria-hidden className="size-3.5 shrink-0 animate-spin" />
           <span className="min-w-0 truncate">{step[status.kind]}</span>
         </span>
-        <span>The built-in reader is shown until Pandoc is ready.</span>
+        <span>The markdown-it reader is shown until Pandoc is ready.</span>
       </div>
       <div className="mt-1.5 h-0.5 overflow-hidden rounded-full bg-muted">
         <div className="h-full rounded-full bg-info transition-[width] duration-200" style={{ width }} />
