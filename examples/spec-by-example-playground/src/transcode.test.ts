@@ -364,3 +364,28 @@ describe('the example with mistakes keeps every mistake in sight', () => {
     expect(switched.split('\n')).toEqual(expectedByDirection[`${from}-${to}`]);
   });
 });
+
+describe('a Markdown paragraph that AsciiDoc would read as something else', () => {
+  function withDescription(description: string) {
+    return `# Free shipping\n\n${description}\n\n## Scenarios\n\n### Shipping cost\n\n1. the order ships "today"\n`;
+  }
+
+  it.each(['--', '===='])('%s stays a comment in AsciiDoc, so the scenarios after it keep their AST', async (description) => {
+    const { markdown, asciidoc } = await loadFormats();
+    const spec = withDescription(description);
+    const switched = markdown.switchTo(spec, asciidoc.format);
+    const switchedAst = asciidoc.parse(switched);
+
+    expect(switched).toContain(`// ${description}`);
+    expect(switchedAst.scenarios).toEqual(markdown.parse(spec).scenarios);
+    expect(switchedAst.unrecognized).toEqual([{ line: 3, text: `// ${description}` }]);
+  });
+
+  it.each(['-- more', '--- more'])('%s is a paragraph in AsciiDoc too, so it stays the description', async (description) => {
+    const { markdown, asciidoc } = await loadFormats();
+    const spec = withDescription(description);
+    const switched = markdown.switchTo(spec, asciidoc.format);
+
+    expect(asciidoc.parse(switched)).toEqual(markdown.parse(spec));
+  });
+});
