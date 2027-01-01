@@ -22,6 +22,9 @@
     },
     "./gherkin": {
       "import": "./src/gherkin-reader.ts"
+    },
+    "./json": {
+      "import": "./src/json-reader.ts"
     }
   },
   "license": "MIT",
@@ -69,6 +72,10 @@
       "./gherkin": {
         "types": "./dist/gherkin-reader.d.ts",
         "import": "./dist/gherkin-reader.js"
+      },
+      "./json": {
+        "types": "./dist/json-reader.d.ts",
+        "import": "./dist/json-reader.js"
       }
     }
   },
@@ -84,6 +91,7 @@
     "@bjorn3/browser_wasi_shim": "^0.4.2",
     "@computerwwwizards/spec-by-example-parser": "workspace:^",
     "@cucumber/gherkin": "^43.1.2",
+    "jsonc-parser": "^3.3.1",
     "markdown-it": "^15.2.1",
     "pandoc-wasm": "^1.2.0",
     "yaml": "^2.9.1"
@@ -96,6 +104,9 @@
       "optional": true
     },
     "@cucumber/gherkin": {
+      "optional": true
+    },
+    "jsonc-parser": {
       "optional": true
     },
     "markdown-it": {
@@ -117,6 +128,7 @@
     "@microsoft/api-extractor": "^7.61.2",
     "@rslib/core": "^1.1.4",
     "@types/node": "^26.6.12",
+    "jsonc-parser": "^3.3.1",
     "markdown-it": "^15.2.1",
     "pandoc-wasm": "1.2.0",
     "typescript": "^7.1.2",

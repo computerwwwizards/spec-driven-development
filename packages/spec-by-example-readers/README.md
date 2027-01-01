@@ -1,6 +1,6 @@
 # @computerwwwizards/spec-by-example-readers
 
-Readers that turn the text of a spec into the nodes that `@computerwwwizards/spec-by-example-parser` reads. Each reader has its own entry, and its library is an optional peer dependency: install `markdown-it` for the markdown-it reader, `yaml` for the YAML reader, `@asciidoctor/core` for the AsciiDoc reader, `@cucumber/gherkin` for the Gherkin reader, or `pandoc-wasm` and `@bjorn3/browser_wasi_shim` for the Pandoc reader.
+Readers that turn the text of a spec into the nodes that `@computerwwwizards/spec-by-example-parser` reads. Each reader has its own entry, and its library is an optional peer dependency: install `markdown-it` for the markdown-it reader, `yaml` for the YAML reader, `@asciidoctor/core` for the AsciiDoc reader, `@cucumber/gherkin` for the Gherkin reader, `jsonc-parser` for the JSON reader, or `pandoc-wasm` and `@bjorn3/browser_wasi_shim` for the Pandoc reader.
 
 ## markdown-it
 
@@ -144,6 +144,53 @@ Feature: Free shipping
 ```
 
 `Examples: orders` is the loop table `orders`. A step written with `Given`, `When`, `Then`, `And` or `But` keeps that word in its text.
+
+## JSON
+
+The same rules read a spec written in JSON:
+
+```ts
+import { createJsonReader } from '@computerwwwizards/spec-by-example-readers/json';
+
+const read = createJsonReader();
+const parseSpec = createSpecParser({ rules: specRules, read });
+```
+
+```json
+{
+  "title": "Free shipping",
+  "description": "Orders of 50 dollars or more ship for free. Smaller orders pay 5 dollars for shipping.",
+  "scenarios": {
+    "Shipping cost by order total": {
+      "loop": {
+        "name": "orders",
+        "columns": ["total", "shipping"],
+        "rows": [
+          [49.99, 5],
+          [50, 0]
+        ]
+      },
+      "steps": [
+        "the order total is {total} dollars",
+        "the shipping cost is {shipping} dollars"
+      ]
+    }
+  }
+}
+```
+
+`steps at once` holds steps that run at the same time, and a step that holds its own steps is a key:
+
+```json
+"steps": [
+  {
+    "the customer fills the cart": {
+      "steps at once": ["the customer adds a book", "the customer adds a pen"]
+    }
+  },
+  "\"Ana\" pays"
+]
+```
 
 ## License information
 
