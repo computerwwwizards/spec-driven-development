@@ -2,6 +2,7 @@ type SpecEditorProps = {
   value: string;
   onChange: (value: string) => void;
   unrecognizedLines: ReadonlySet<number>;
+  placeholder: string;
 };
 
 /**
@@ -9,7 +10,7 @@ type SpecEditorProps = {
  * one grid cell, so both wrap the same way and grow together without
  * measuring or syncing scroll.
  */
-export function SpecEditor({ value, onChange, unrecognizedLines }: SpecEditorProps) {
+export function SpecEditor({ value, onChange, unrecognizedLines, placeholder }: SpecEditorProps) {
   const sourceLines = value.split('\n');
 
   return (
@@ -39,7 +40,7 @@ export function SpecEditor({ value, onChange, unrecognizedLines }: SpecEditorPro
           spellCheck={false}
           autoCapitalize="off"
           autoComplete="off"
-          placeholder="# Write the title of your spec"
+          placeholder={placeholder}
           className="relative [grid-area:1/1] m-0 box-border h-full w-full resize-none overflow-hidden border-0 bg-transparent py-3 pr-4 pl-[60px] font-[inherit] wrap-anywhere whitespace-pre-wrap text-transparent caret-ink outline-offset-[-2px] placeholder:text-soft"
         />
       </div>

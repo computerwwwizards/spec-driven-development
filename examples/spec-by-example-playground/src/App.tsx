@@ -1,35 +1,63 @@
-import { createSpecParser, defaultSpecRules } from '@computerwwwizards/spec-by-example-parser';
-import { createMarkdownItReader } from '@computerwwwizards/spec-by-example-readers/markdown-it';
+import type { ParseSpec, SpecAst } from '@computerwwwizards/spec-by-example-parser';
 import { Contrast } from 'lucide-react';
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { AstTree } from './components/AstTree.tsx';
 import { SpecEditor } from './components/SpecEditor.tsx';
+import { createFormats, type FormatId, loadParser, type SpecFormat } from './formats.ts';
 import { createPresets, type Preset } from './presets.ts';
 import { useCopied } from './use-copied.ts';
 import { useTheme } from './use-theme.ts';
 
 export function App() {
   const [presets] = useState(createPresets);
-  const [initialPreset] = useState(() => readInitialPreset(presets));
-  const [parse] = useState(createDefaultParser);
+  const [formats] = useState(createFormats);
+  const [initialPreset] = useState(() => readInitialChoice(presets, 'preset'));
+  const [initialFormat] = useState(() => readInitialChoice(formats, 'format'));
   const [preset, setPreset] = useState<Preset>(initialPreset);
-  const [specText, setSpecText] = useState(initialPreset.specText);
+  const [format, setFormat] = useState<SpecFormat>(initialFormat);
+  const [specText, setSpecText] = useState(initialPreset.specTexts[initialFormat.id]);
+  const [parsers, setParsers] = useState<Partial<Record<FormatId, ParseSpec>>>({});
   const { theme, toggleTheme } = useTheme();
   const { copied, copy } = useCopied();
 
   const deferredText = useDeferredValue(specText);
-  const ast = useMemo(() => parse(deferredText), [parse, deferredText]);
-  const unrecognizedLines = new Set(ast.unrecognized.map(({ line }) => line));
+  const deferredFormat = useDeferredValue(format);
+  const parse = parsers[deferredFormat.id];
+  const hasParser = format.id in parsers;
+  const ast = useMemo(() => parse?.(deferredText), [parse, deferredText]);
+  const unrecognized = ast?.unrecognized ?? [];
+  const unrecognizedLines = new Set(unrecognized.map(({ line }) => line));
   const isBlank = specText.trim() === '';
+
+  useEffect(() => {
+    if (hasParser) return;
+    let isCurrent = true;
+    const keepParser = (loaded: ParseSpec) => {
+      if (isCurrent) setParsers((previous) => ({ ...previous, [format.id]: loaded }));
+    };
+    loadParser(format).then(keepParser);
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [format, hasParser]);
 
   const choosePreset = (id: string) => {
     const next = presets.find((each) => each.id === id);
     if (!next) return;
     setPreset(next);
-    setSpecText(next.specText);
+    setSpecText(next.specTexts[format.id]);
+  };
+
+  const chooseFormat = (id: string) => {
+    const next = formats.find((each) => each.id === id);
+    if (!next) return;
+    setFormat(next);
+    setSpecText(preset.specTexts[next.id]);
   };
 
   const copyAst = () => {
+    if (!ast) return;
     const json = JSON.stringify(ast, null, 2);
     copy(json);
   };
@@ -40,16 +68,25 @@ export function App() {
         <section aria-label="Spec" className="flex min-w-0 flex-col border-r [--pane-height:420px] min-[980px]:[--pane-height:480px]">
           <div className="pane-head px-4">
             <h1 className="m-0 text-[14.4px] font-semibold">Spec</h1>
-            <select aria-label="Example" value={preset.id} onChange={(event) => choosePreset(event.target.value)} className="control max-w-[250px]">
-              {presets.map((each) => (
-                <option key={each.id} value={each.id}>
-                  {each.label}
-                </option>
-              ))}
-            </select>
+            <div className="flex min-w-0 gap-2">
+              <select aria-label="Format" value={format.id} onChange={(event) => chooseFormat(event.target.value)} className="control w-auto shrink-0">
+                {formats.map((each) => (
+                  <option key={each.id} value={each.id}>
+                    {each.label}
+                  </option>
+                ))}
+              </select>
+              <select aria-label="Example" value={preset.id} onChange={(event) => choosePreset(event.target.value)} className="control max-w-[250px]">
+                {presets.map((each) => (
+                  <option key={each.id} value={each.id}>
+                    {each.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
           <div className="pane-body">
-            <SpecEditor value={specText} onChange={setSpecText} unrecognizedLines={unrecognizedLines} />
+            <SpecEditor value={specText} onChange={setSpecText} unrecognizedLines={unrecognizedLines} placeholder={format.placeholder} />
           </div>
         </section>
 
@@ -72,11 +109,7 @@ export function App() {
           </div>
           <div className="pane-body">
             <div className="pane-scroll box-border px-4 py-3">
-              {isBlank ? (
-                <p className="mt-[120px] text-center text-soft">The AST appears here as you write.</p>
-              ) : (
-                <AstTree key={preset.id} ast={ast} />
-              )}
+              <AstPane ast={ast} isBlank={isBlank} formatLabel={format.label} treeKey={`${format.id}:${preset.id}`} />
             </div>
           </div>
         </section>
@@ -85,20 +118,29 @@ export function App() {
   );
 }
 
-function createDefaultParser() {
-  const rules = defaultSpecRules();
-  const read = createMarkdownItReader();
+type AstPaneProps = {
+  ast: SpecAst | undefined;
+  isBlank: boolean;
+  formatLabel: string;
+  treeKey: string;
+};
 
-  return createSpecParser({ rules, read });
+function AstPane({ ast, isBlank, formatLabel, treeKey }: AstPaneProps) {
+  if (!ast) return <p className="mt-[120px] text-center text-soft">Loading the {formatLabel} reader…</p>;
+  if (isBlank) return <p className="mt-[120px] text-center text-soft">The AST appears here as you write.</p>;
+
+  return <AstTree key={treeKey} ast={ast} />;
 }
 
-/** Lets a link open an example directly, e.g. `?preset=refunds`. */
-function readInitialPreset(presets: Preset[]): Preset {
+type Choice = { id: string };
+
+/** Lets a link open an example in a format directly, e.g. `?format=yaml&preset=refunds`. */
+function readInitialChoice<T extends Choice>(choices: T[], param: string): T {
   const params = new URLSearchParams(window.location.search);
-  const presetId = params.get('preset');
-  const [firstPreset] = presets;
-  const found = presets.find((each) => each.id === presetId) ?? firstPreset;
-  if (!found) throw new Error('The playground has no examples');
+  const chosenId = params.get(param);
+  const [firstChoice] = choices;
+  const found = choices.find((each) => each.id === chosenId) ?? firstChoice;
+  if (!found) throw new Error(`The playground has no ${param} to choose`);
 
   return found;
 }
