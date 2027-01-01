@@ -13,6 +13,8 @@
     "@asciidoctor/core": "^3.0.4",
     "@computerwwwizards/spec-by-example-parser": "workspace:*",
     "@computerwwwizards/spec-by-example-readers": "workspace:*",
+    "@cucumber/gherkin": "^43.1.2",
+    "jsonc-parser": "^3.3.1",
     "lucide-react": "1.96.0",
     "markdown-it": "^15.2.1",
     "react": "~19.2.9",

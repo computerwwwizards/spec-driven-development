@@ -227,6 +227,12 @@ importers:
       '@computerwwwizards/spec-by-example-readers':
         specifier: workspace:*
         version: link:../../packages/spec-by-example-readers
+      '@cucumber/gherkin':
+        specifier: ^43.1.2
+        version: 43.1.2
+      jsonc-parser:
+        specifier: ^3.3.1
+        version: 3.3.1
       lucide-react:
         specifier: 1.96.0
         version: 1.96.0(@types/react@19.2.18)(react@19.2.9)
