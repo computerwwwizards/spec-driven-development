@@ -47,3 +47,21 @@ The examples parse each Gherkin spec and its Markdown version. The draft misspel
 * line "14" is unrecognized: "  Scenario: Shipping cost of an empty order"
 * no other line is unrecognized
 * apart from the unrecognized lines, both give the same AST
+
+### A broken line before the description is reported, not the description
+
+Gherkin blames `@free shipping` (a tag holds no space), so the reader leaves that line out.
+
+* the developer parses the Gherkin spec "free-shipping-broken-tag.feature" and its Markdown version "free-shipping.spec.md"
+* line "2" is unrecognized: "  @free shipping"
+* no other line is unrecognized
+* apart from the unrecognized lines, both give the same AST
+
+### A step with no text is reported
+
+A step with no text is no step, as `2.` alone in Markdown, so its line is reported.
+
+* the developer parses the Gherkin spec "free-shipping-empty-step.feature" and its Markdown version "free-shipping.spec.md"
+* line "8" is unrecognized: "    * "
+* no other line is unrecognized
+* apart from the unrecognized lines, both give the same AST
