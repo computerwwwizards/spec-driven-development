@@ -13,6 +13,9 @@
     },
     "./pandoc/node": {
       "import": "./src/node-pandoc-reader.ts"
+    },
+    "./json": {
+      "import": "./src/json-reader.ts"
     }
   },
   "license": "MIT",
@@ -48,6 +51,10 @@
       "./pandoc/node": {
         "types": "./dist/node-pandoc-reader.d.ts",
         "import": "./dist/node-pandoc-reader.js"
+      },
+      "./json": {
+        "types": "./dist/json-reader.d.ts",
+        "import": "./dist/json-reader.js"
       }
     }
   },
@@ -61,11 +68,15 @@
   "peerDependencies": {
     "@bjorn3/browser_wasi_shim": "^0.4.2",
     "@computerwwwizards/spec-by-example-parser": "workspace:^",
+    "jsonc-parser": "^3.3.1",
     "markdown-it": "^15.2.1",
     "pandoc-wasm": "^1.2.0"
   },
   "peerDependenciesMeta": {
     "@bjorn3/browser_wasi_shim": {
+      "optional": true
+    },
+    "jsonc-parser": {
       "optional": true
     },
     "markdown-it": {
@@ -82,6 +93,7 @@
     "@microsoft/api-extractor": "^7.61.2",
     "@rslib/core": "^1.1.4",
     "@types/node": "^26.6.12",
+    "jsonc-parser": "^3.3.1",
     "markdown-it": "^15.2.1",
     "pandoc-wasm": "1.2.0",
     "typescript": "^7.1.2",
