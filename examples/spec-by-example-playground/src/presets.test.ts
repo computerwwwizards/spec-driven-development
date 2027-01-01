@@ -45,3 +45,21 @@ it('every example gives the same AST in every format, apart from the line number
 
   expect(astsByExample).toEqual(expected);
 });
+
+it('the example with mistakes makes the same three mistakes in every format', async () => {
+  const formats = createFormats();
+  const draft = createPresets().find(({ id }) => id === 'free-shipping-draft') as Preset;
+  const mistakes = [/lop/i, /the shipping cost is \{shipping\} dollars/, /Shipping cost of an empty order/];
+  const foundByFormat = await Promise.all(
+    formats.map(async (format) => {
+      const parse = await loadParser(format);
+      const texts = parse(draft.specTexts[format.id]).unrecognized.map(({ text }) => text);
+      const found = mistakes.map((mistake) => texts.some((text) => mistake.test(text)));
+
+      return [format.id, found];
+    }),
+  );
+  const expected = formats.map(({ id }) => [id, [true, true, true]]);
+
+  expect(foundByFormat).toEqual(expected);
+});

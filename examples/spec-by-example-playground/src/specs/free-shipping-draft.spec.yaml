@@ -11,6 +11,6 @@ scenarios:
         - [50, 0]
     steps:
       - the order total is {total} dollars
-      - {shipping} dollars is the shipping cost
+      * the shipping cost is {shipping} dollars
 
   Shipping cost of an empty order:
