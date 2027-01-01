@@ -6,6 +6,7 @@ export default defineConfig({
       'packages/spec-glue',
       'packages/screenplay-storybook',
       'packages/spec-by-example-parser',
+      'examples/spec-by-example-playground',
     ],
   },
 });
