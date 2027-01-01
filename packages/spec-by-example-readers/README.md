@@ -1,6 +1,6 @@
 # @computerwwwizards/spec-by-example-readers
 
-Readers that turn the text of a spec into the nodes that `@computerwwwizards/spec-by-example-parser` reads. Each reader has its own entry, and its library is an optional peer dependency: install `markdown-it` for the markdown-it reader, or `pandoc-wasm` and `@bjorn3/browser_wasi_shim` for the Pandoc reader.
+Readers that turn the text of a spec into the nodes that `@computerwwwizards/spec-by-example-parser` reads. Each reader has its own entry, and its library is an optional peer dependency: install `markdown-it` for the markdown-it reader, `@asciidoctor/core` for the AsciiDoc reader, or `pandoc-wasm` and `@bjorn3/browser_wasi_shim` for the Pandoc reader.
 
 ## markdown-it
 
@@ -13,6 +13,38 @@ const read = createMarkdownItReader();
 const parseSpec = createSpecParser({ rules: specRules, read });
 
 const ast = parseSpec(specText);
+```
+
+## AsciiDoc
+
+```ts
+import { createAsciidocReader } from '@computerwwwizards/spec-by-example-readers/asciidoc';
+
+const read = createAsciidocReader();
+const parseSpec = createSpecParser({ rules: specRules, read });
+```
+
+The same spec in AsciiDoc:
+
+```adoc
+= Free shipping
+
+Orders of 50 dollars or more ship for free.
+
+== Scenarios
+
+=== Shipping cost by order total
+
+.Loop: orders
+|===
+| total | shipping
+
+| 49.99 | 5
+| 50    | 0
+|===
+
+. the order total is {total} dollars
+. the shipping cost is {shipping} dollars
 ```
 
 ## Pandoc
