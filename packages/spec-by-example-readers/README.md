@@ -1,6 +1,6 @@
 # @computerwwwizards/spec-by-example-readers
 
-Readers that turn the text of a spec into the nodes that `@computerwwwizards/spec-by-example-parser` reads. Each reader has its own entry, and its library is an optional peer dependency: install `markdown-it` for the markdown-it reader, `yaml` for the YAML reader, `@asciidoctor/core` for the AsciiDoc reader, `@cucumber/gherkin` for the Gherkin reader, `jsonc-parser` for the JSON reader, or `pandoc-wasm` and `@bjorn3/browser_wasi_shim` for the Pandoc reader.
+Readers that turn the text of a spec into the nodes that `@computerwwwizards/spec-by-example-parser` reads. Each reader has its own entry, and its library is an optional peer dependency: install `markdown-it` for the markdown-it and Gauge readers, `yaml` for the YAML reader, `@asciidoctor/core` for the AsciiDoc reader, `@cucumber/gherkin` for the Gherkin reader, `jsonc-parser` for the JSON reader, or `pandoc-wasm` and `@bjorn3/browser_wasi_shim` for the Pandoc reader.
 
 ## markdown-it
 
@@ -190,6 +190,17 @@ const parseSpec = createSpecParser({ rules: specRules, read });
   },
   "\"Ana\" pays"
 ]
+```
+
+## Gauge
+
+A Gauge spec writes each scenario as a `##` heading, its steps as a `*` list and a variable as `<name>`:
+
+```ts
+import { createGaugeReader } from '@computerwwwizards/spec-by-example-readers/gauge';
+
+const read = createGaugeReader();
+const parseSpec = createSpecParser({ rules: specRules, read });
 ```
 
 ## License information

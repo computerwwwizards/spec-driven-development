@@ -25,6 +25,9 @@
     },
     "./json": {
       "import": "./src/json-reader.ts"
+    },
+    "./gauge": {
+      "import": "./src/gauge-reader.ts"
     }
   },
   "license": "MIT",
@@ -76,6 +79,10 @@
       "./json": {
         "types": "./dist/json-reader.d.ts",
         "import": "./dist/json-reader.js"
+      },
+      "./gauge": {
+        "types": "./dist/gauge-reader.d.ts",
+        "import": "./dist/gauge-reader.js"
       }
     }
   },
