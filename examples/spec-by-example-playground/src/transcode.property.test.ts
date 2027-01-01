@@ -114,7 +114,7 @@ function withoutUnrecognized({ unrecognized: _unrecognized, ...rest }: SpecAst) 
 
 describe('switching the format of generated specs', () => {
   let loaded: Record<FormatId, Loaded>;
-  const targets: FormatId[] = ['yaml', 'asciidoc', 'gherkin', 'json', 'gauge'];
+  const targets: FormatId[] = ['yaml', 'asciidoc', 'json'];
 
   beforeAll(async () => {
     loaded = await loadFormats();
@@ -150,8 +150,7 @@ describe('switching the format of generated specs', () => {
 
   it.each([
     ['yaml', 'asciidoc'],
-    ['json', 'gauge'],
-    ['gherkin', 'json'],
+    ['asciidoc', 'json'],
   ] as const)('%s and %s agree when a generated spec goes from one to the other', async (from, to) => {
     const property = fc.property(markdownSpecArbitrary(), (written) => {
       const { markdown } = loaded;

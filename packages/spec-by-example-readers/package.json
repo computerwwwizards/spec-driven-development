@@ -20,14 +20,8 @@
     "./yaml": {
       "import": "./src/yaml-reader.ts"
     },
-    "./gherkin": {
-      "import": "./src/gherkin-reader.ts"
-    },
     "./json": {
       "import": "./src/json-reader.ts"
-    },
-    "./gauge": {
-      "import": "./src/gauge-reader.ts"
     }
   },
   "license": "MIT",
@@ -72,17 +66,9 @@
         "types": "./dist/yaml-reader.d.ts",
         "import": "./dist/yaml-reader.js"
       },
-      "./gherkin": {
-        "types": "./dist/gherkin-reader.d.ts",
-        "import": "./dist/gherkin-reader.js"
-      },
       "./json": {
         "types": "./dist/json-reader.d.ts",
         "import": "./dist/json-reader.js"
-      },
-      "./gauge": {
-        "types": "./dist/gauge-reader.d.ts",
-        "import": "./dist/gauge-reader.js"
       }
     }
   },
@@ -97,7 +83,6 @@
     "@asciidoctor/core": "^3.0.4",
     "@bjorn3/browser_wasi_shim": "^0.4.2",
     "@computerwwwizards/spec-by-example-parser": "workspace:^",
-    "@cucumber/gherkin": "^43.1.2",
     "jsonc-parser": "^3.3.1",
     "markdown-it": "^15.2.1",
     "pandoc-wasm": "^1.2.0",
@@ -108,9 +93,6 @@
       "optional": true
     },
     "@bjorn3/browser_wasi_shim": {
-      "optional": true
-    },
-    "@cucumber/gherkin": {
       "optional": true
     },
     "jsonc-parser": {
@@ -131,7 +113,6 @@
     "@bjorn3/browser_wasi_shim": "0.4.2",
     "@computerwwwizards/spec-by-example-parser": "workspace:*",
     "@computerwwwizards/spec-glue": "workspace:*",
-    "@cucumber/gherkin": "^43.1.2",
     "@microsoft/api-extractor": "^7.61.2",
     "@rslib/core": "^1.1.4",
     "@types/node": "^26.6.12",

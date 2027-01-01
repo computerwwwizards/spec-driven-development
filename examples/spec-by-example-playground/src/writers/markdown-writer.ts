@@ -1,4 +1,4 @@
-import type { SpecListOrder, SpecWord } from '@computerwwwizards/spec-by-example-parser';
+import type { SpecWord } from '@computerwwwizards/spec-by-example-parser';
 import { beforeSections, type DocumentNode, type SpecDocument, type SpecWriter, spellWords } from './spec-document.ts';
 
 const enum Markdown {
@@ -7,24 +7,14 @@ const enum Markdown {
 
 type ItemBlock = { block: string; isList: boolean };
 
-/** What a format built on Markdown, like Gauge, spells its own way. */
-export type MarkdownDialect = {
-  spell: (words: readonly SpecWord[]) => string;
-  markerOf: (order: SpecListOrder, index: number) => string;
-  comment: (text: string) => string;
-};
-
-type Place = { depth: number; inItem: boolean; sourceOf: SpecDocument['sourceOf']; dialect: MarkdownDialect };
+type Place = { depth: number; inItem: boolean; sourceOf: SpecDocument['sourceOf'] };
 
 export function createMarkdownWriter(): SpecWriter {
-  const dialect: MarkdownDialect = { spell: spellMarkdownWords, markerOf: markdownMarkerOf, comment: htmlComment };
-  const write = (document: SpecDocument) => writeMarkdown(document, dialect);
-
   return { write, uncomment };
 }
 
-export function writeMarkdown({ nodes, sourceOf }: SpecDocument, dialect: MarkdownDialect): string {
-  const place: Place = { depth: 1, inItem: false, sourceOf, dialect };
+function write({ nodes, sourceOf }: SpecDocument): string {
+  const place: Place = { depth: 1, inItem: false, sourceOf };
   const blocks = writeBlocks(nodes, place);
 
   return blocks.length === 0 ? '' : `${blocks.join('\n\n')}\n`;
@@ -52,18 +42,18 @@ function writeBlocks(nodes: readonly DocumentNode[], place: Place): string[] {
 }
 
 function writeNode(node: DocumentNode, place: Place): string[] {
-  const unwritable = () => writeUnread(place.sourceOf(node), place.dialect);
+  const unwritable = () => writeUnread(place.sourceOf(node));
 
   switch (node.kind) {
     case 'title': {
-      const text = spellHeading(node.words, place.dialect);
+      const text = spellHeading(node.words);
 
       return [`# ${text}`];
     }
     case 'section': {
       const level = place.depth + 1;
       if (place.inItem || level > Markdown.DeepestHeading) return unwritable();
-      const text = spellHeading(node.words, place.dialect);
+      const text = spellHeading(node.words);
       const heading = `${'#'.repeat(level)} ${text}`;
       const childPlace = { ...place, depth: level };
       const children = writeBlocks(node.children, childPlace);
@@ -71,13 +61,13 @@ function writeNode(node: DocumentNode, place: Place): string[] {
       return [[heading, ...children].join('\n\n')];
     }
     case 'paragraph':
-      return [spellMarkdown(node.words, place.dialect)];
+      return [spellMarkdown(node.words)];
     case 'list':
       return writeList(node, place);
     case 'table':
       return node.header.length === 0 ? unwritable() : [writeTable(node)];
     case 'unread':
-      return writeUnread(place.sourceOf(node), place.dialect);
+      return writeUnread(place.sourceOf(node));
   }
 }
 
@@ -91,16 +81,16 @@ function writeList(list: Extract<DocumentNode, { kind: 'list' }>, place: Place):
   const childPlace = { ...place, inItem: true };
 
   for (const item of list.items) {
-    const label = spellMarkdown(item.words, place.dialect);
+    const label = spellMarkdown(item.words);
     const previous = items.at(-1);
     if (label === '') {
-      const comments = writeUnread(place.sourceOf(item), place.dialect);
+      const comments = writeUnread(place.sourceOf(item));
       const commentBlocks = comments.map((block) => ({ block, isList: false }));
       if (previous) previous.children.push(...commentBlocks);
       else before.push(...comments);
       continue;
     }
-    const marker = place.dialect.markerOf(list.order, items.length);
+    const marker = list.order === 'ordered' ? `${items.length + 1}.` : '*';
     const children = item.children.flatMap((child) => {
       const blocks = writeNode(child, childPlace);
       const isList = child.kind === 'list';
@@ -159,19 +149,11 @@ function escapeCell(cell: string): string {
   return cell.replaceAll('|', '\\|');
 }
 
-function writeUnread(texts: string[], dialect: MarkdownDialect): string[] {
+function writeUnread(texts: string[]): string[] {
   if (texts.length === 0) return [];
-  const comments = texts.map(dialect.comment);
+  const comments = texts.map((text) => `<!-- ${text} -->`);
 
   return [comments.join('\n')];
-}
-
-function htmlComment(text: string): string {
-  return `<!-- ${text} -->`;
-}
-
-function markdownMarkerOf(order: SpecListOrder, index: number): string {
-  return order === 'ordered' ? `${index + 1}.` : '*';
 }
 
 /**
@@ -180,31 +162,27 @@ function markdownMarkerOf(order: SpecListOrder, index: number): string {
  * are escaped too. `{`, `}` and `"` are left as they are: they mark variables
  * and literals.
  */
-function spellMarkdownWords(words: readonly SpecWord[]): string {
-  return spellWords(words, (word) => (word.kind === 'escaped' ? escapePunctuation(word.text) : escapeMarkdown(word.text))) ?? '';
-}
-
-function spellMarkdown(words: readonly SpecWord[], dialect: MarkdownDialect): string {
-  const spelled = dialect.spell(words);
+function spellMarkdown(words: readonly SpecWord[]): string {
+  const spelled = spellWords(words, (word) => (word.kind === 'escaped' ? escapePunctuation(word.text) : escapeMarkdown(word.text))) ?? '';
 
   return escapeLineStart(spelled);
 }
 
 /** Markdown reads `#`s after a space at the end of a heading as its closing marks, not as text. */
-function spellHeading(words: readonly SpecWord[], dialect: MarkdownDialect): string {
-  const spelled = spellMarkdown(words, dialect);
+function spellHeading(words: readonly SpecWord[]): string {
+  const spelled = spellMarkdown(words);
 
   return /(^|\s)#+$/.test(spelled) ? spelled.replace(/#$/, '\\#') : spelled;
 }
 
 /** An `_` between letters never marks emphasis, so it is left as it is. */
-export function escapeMarkdown(text: string): string {
+function escapeMarkdown(text: string): string {
   const escaped = text.replace(/[\\`*[\]<>&|~]/g, '\\$&');
 
   return escaped.replace(/(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}])/gu, '\\_');
 }
 
-export function escapePunctuation(text: string): string {
+function escapePunctuation(text: string): string {
   return text.replace(/[!-/:-@[-`{-~]/g, '\\$&');
 }
 

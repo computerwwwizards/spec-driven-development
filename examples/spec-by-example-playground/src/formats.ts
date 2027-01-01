@@ -1,14 +1,12 @@
 import { createSpecParser, defaultSpecRules, type ParseSpec, type SpecReader } from '@computerwwwizards/spec-by-example-parser';
 import { createMarkdownItReader } from '@computerwwwizards/spec-by-example-readers/markdown-it';
 import { createAsciidocWriter } from './writers/asciidoc-writer.ts';
-import { createGaugeWriter } from './writers/gauge-writer.ts';
-import { createGherkinWriter } from './writers/gherkin-writer.ts';
 import { createJsonWriter } from './writers/json-writer.ts';
 import { createMarkdownWriter } from './writers/markdown-writer.ts';
 import { type SpecWriter, toSpecDocument } from './writers/spec-document.ts';
 import { createYamlWriter } from './writers/yaml-writer.ts';
 
-export type FormatId = 'markdown' | 'yaml' | 'asciidoc' | 'gherkin' | 'json' | 'gauge';
+export type FormatId = 'markdown' | 'yaml' | 'asciidoc' | 'json';
 
 export type SpecFormat = {
   id: FormatId;
@@ -28,9 +26,7 @@ export function createFormats(): SpecFormat[] {
     { id: 'markdown', label: 'Markdown', placeholder: '# Write the title of your spec', loadReader: loadMarkdownReader, createWriter: createMarkdownWriter },
     { id: 'yaml', label: 'YAML', placeholder: 'title: Write the title of your spec', loadReader: loadYamlReader, createWriter: createYamlWriter },
     { id: 'asciidoc', label: 'AsciiDoc', placeholder: '= Write the title of your spec', loadReader: loadAsciidocReader, createWriter: createAsciidocWriter },
-    { id: 'gherkin', label: 'Gherkin', placeholder: 'Feature: Write the title of your spec', loadReader: loadGherkinReader, createWriter: createGherkinWriter },
     { id: 'json', label: 'JSON', placeholder: '{ "title": "Write the title of your spec" }', loadReader: loadJsonReader, createWriter: createJsonWriter },
-    { id: 'gauge', label: 'Gauge', placeholder: '# Write the title of your spec', loadReader: loadGaugeReader, createWriter: createGaugeWriter },
   ];
 }
 
@@ -81,20 +77,8 @@ async function loadAsciidocReader() {
   return createAsciidocReader();
 }
 
-async function loadGherkinReader() {
-  const { createGherkinReader } = await import('@computerwwwizards/spec-by-example-readers/gherkin');
-
-  return createGherkinReader();
-}
-
 async function loadJsonReader() {
   const { createJsonReader } = await import('@computerwwwizards/spec-by-example-readers/json');
 
   return createJsonReader();
-}
-
-async function loadGaugeReader() {
-  const { createGaugeReader } = await import('@computerwwwizards/spec-by-example-readers/gauge');
-
-  return createGaugeReader();
 }

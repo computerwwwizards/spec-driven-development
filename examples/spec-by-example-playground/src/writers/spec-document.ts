@@ -120,11 +120,6 @@ function toDocumentList(list: Extract<SpecNode, { kind: 'list' }>, sourceLines: 
   return { kind: 'list', order: list.order, items, lines: [...leftover, ...pending] };
 }
 
-/** A part the format cannot hold, kept as the lines it was written on. */
-export function toUnread(part: DocumentNode | DocumentItem): DocumentNode {
-  return { kind: 'unread', lines: allLinesOf(part) };
-}
-
 function lettersOf(text: string): string {
   return text.replace(/[^\p{L}\p{N}]/gu, '');
 }
@@ -162,11 +157,7 @@ function placeLooseLines(nodes: DocumentNode[], looseLines: readonly number[]) {
         }
         continue;
       }
-      // A section some formats open without a line of its own, like Gherkin's scenarios, still holds anchors.
-      if (firstLine === undefined) {
-        if (node.kind === 'section') collect(node.children);
-        continue;
-      }
+      if (firstLine === undefined) continue;
       const anchor: Anchor = node.kind === 'section' ? { kind: 'container', children: node.children } : { kind: 'sibling', siblings, node };
       anchors.push({ line: firstLine, anchor });
       if (node.kind === 'section') collect(node.children);

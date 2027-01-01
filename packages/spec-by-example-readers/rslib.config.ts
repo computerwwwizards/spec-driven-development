@@ -8,9 +8,7 @@ export default defineConfig({
       'pandoc-reader': './src/pandoc-reader.ts',
       'node-pandoc-reader': './src/node-pandoc-reader.ts',
       'yaml-reader': './src/yaml-reader.ts',
-      'gherkin-reader': './src/gherkin-reader.ts',
       'json-reader': './src/json-reader.ts',
-      'gauge-reader': './src/gauge-reader.ts',
     },
   },
   lib: [

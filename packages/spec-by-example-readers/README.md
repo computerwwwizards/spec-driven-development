@@ -1,6 +1,6 @@
 # @computerwwwizards/spec-by-example-readers
 
-Readers that turn the text of a spec into the nodes that `@computerwwwizards/spec-by-example-parser` reads. Each reader has its own entry, and its library is an optional peer dependency: install `markdown-it` for the markdown-it and Gauge readers, `yaml` for the YAML reader, `@asciidoctor/core` for the AsciiDoc reader, `@cucumber/gherkin` for the Gherkin reader, `jsonc-parser` for the JSON reader, or `pandoc-wasm` and `@bjorn3/browser_wasi_shim` for the Pandoc reader.
+Readers that turn the text of a spec into the nodes that `@computerwwwizards/spec-by-example-parser` reads. Each reader has its own entry, and its library is an optional peer dependency: install `markdown-it` for the markdown-it reader, `yaml` for the YAML reader, `@asciidoctor/core` for the AsciiDoc reader, `jsonc-parser` for the JSON reader, or `pandoc-wasm` and `@bjorn3/browser_wasi_shim` for the Pandoc reader.
 
 ## markdown-it
 
@@ -117,34 +117,6 @@ scenarios:
 
 A step that starts with `{` or `"`, or holds `: `, goes in single quotes.
 
-## Gherkin
-
-The same rules read a spec written in Gherkin:
-
-```ts
-import { createGherkinReader } from '@computerwwwizards/spec-by-example-readers/gherkin';
-
-const read = createGherkinReader();
-const parseSpec = createSpecParser({ rules: specRules, read });
-```
-
-```gherkin
-Feature: Free shipping
-
-  Orders of 50 dollars or more ship for free. Smaller orders pay 5 dollars for shipping.
-
-  Scenario Outline: Shipping cost by order total
-    * the order total is <total> dollars
-    * the shipping cost is <shipping> dollars
-
-    Examples: orders
-      | total | shipping |
-      | 49.99 | 5        |
-      | 50    | 0        |
-```
-
-`Examples: orders` is the loop table `orders`. A step written with `Given`, `When`, `Then`, `And` or `But` keeps that word in its text.
-
 ## JSON
 
 The same rules read a spec written in JSON:
@@ -190,17 +162,6 @@ const parseSpec = createSpecParser({ rules: specRules, read });
   },
   "\"Ana\" pays"
 ]
-```
-
-## Gauge
-
-A Gauge spec writes each scenario as a `##` heading, its steps as a `*` list and a variable as `<name>`:
-
-```ts
-import { createGaugeReader } from '@computerwwwizards/spec-by-example-readers/gauge';
-
-const read = createGaugeReader();
-const parseSpec = createSpecParser({ rules: specRules, read });
 ```
 
 ## License information
