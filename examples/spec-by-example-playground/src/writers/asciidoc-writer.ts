@@ -164,9 +164,12 @@ function spellAsciidoc(words: readonly SpecWord[]): string | undefined {
   });
 }
 
-/** A line AsciiDoc would read as a list, a heading, a block title, a comment, a table, an attribute or an admonition is no paragraph. */
+/**
+ * A line AsciiDoc would read as a list, a heading, a block title, a comment, a table, an attribute,
+ * an admonition, a block macro or a block delimiter is no paragraph. Only one `-` starts a list, so `-- more` is a paragraph.
+ */
 function isParagraphLine(text: string): boolean {
-  const startsBlock = /^([.*-]+\s|\d+\.\s|\.\S|=+\s|\|===|\/\/|:[\w-]+:|\[.*\]$|\+$|(NOTE|TIP|IMPORTANT|WARNING|CAUTION):\s|<<<|'''|-{4}|\.{4}|_{4}|\*{4}|\+{4})/.test(text);
+  const startsBlock = /^((-|[.*]+)\s|\d+\.\s|\.\S|=+\s|\|===|\/\/|:[\w-]+:|\[.*\]$|\+$|>\s|\w+::\S*\[.*\]$|(NOTE|TIP|IMPORTANT|WARNING|CAUTION):\s|<<<|'''|--$|={4}|`{3}|-{4}|\.{4}|_{4}|\*{3}$|\*{4}|\+{4})/.test(text);
   const isTerm = /\S(::|;;)(\s|$)/.test(text);
 
   return text !== '' && !startsBlock && !isTerm;
