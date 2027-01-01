@@ -49,3 +49,31 @@ The examples parse each YAML spec and its Markdown version. The draft misspells 
 * line "16" is unrecognized: "  Shipping cost of an empty order:"
 * no other line is unrecognized
 * apart from the unrecognized lines, both give the same AST
+
+### A step with no text is reported
+
+A step with no text is no step, as `2.` alone in Markdown, so its line is reported.
+
+* the developer parses the YAML spec "free-shipping-empty-steps.spec.yaml" and its Markdown version "free-shipping.spec.md"
+* line "15" is unrecognized: "      - # the customer pays"
+* line "16" is unrecognized: "      - ''"
+* no other line is unrecognized
+* apart from the unrecognized lines, both give the same AST
+
+### A description paragraph with no text is reported
+
+* the developer parses the YAML spec "free-shipping-empty-paragraph.spec.yaml" and its Markdown version "free-shipping.spec.md"
+* line "4" is unrecognized: "  - ''"
+* no other line is unrecognized
+* apart from the unrecognized lines, both give the same AST
+
+### Lines after a line YAML cannot read keep their numbers
+
+YAML reads `*     - the customer pays` and the line after it as one broken token, so line numbers are counted in the text itself.
+
+* the developer parses the YAML spec "free-shipping-broken-alias.spec.yaml" and its Markdown version "free-shipping.spec.md"
+* line "13" is unrecognized: "      - draft:"
+* line "14" is unrecognized: "       *     - the customer pays"
+* line "15" is unrecognized: "            - by card"
+* no other line is unrecognized
+* apart from the unrecognized lines, both give the same AST
