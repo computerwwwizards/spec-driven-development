@@ -3,6 +3,7 @@ import { defineConfig } from '@rslib/core';
 export default defineConfig({
   source: {
     entry: {
+      'asciidoc-reader': './src/asciidoc-reader.ts',
       'markdown-it-reader': './src/markdown-it-reader.ts',
       'pandoc-reader': './src/pandoc-reader.ts',
       'node-pandoc-reader': './src/node-pandoc-reader.ts',
