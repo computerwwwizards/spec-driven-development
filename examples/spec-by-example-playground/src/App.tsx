@@ -6,7 +6,7 @@ import { RulesView } from './components/RulesView.tsx';
 import { SpecEditor, type SpecEditorHandle } from './components/SpecEditor.tsx';
 import { Badge, IconButton, Panel, SegmentedControl } from './components/ui.tsx';
 import { createPresets, type Preset, type PresetId } from './presets.ts';
-import { describeProblems } from './problem-reporter.ts';
+import { createProblemReporter } from './report/problem-report.ts';
 import { useTheme } from './use-theme.ts';
 
 type ResultTab = 'ast' | 'problems' | 'rules';
@@ -23,7 +23,7 @@ export function App() {
   const deferredText = useDeferredValue(specText);
   const { parseSpec } = preset;
   const { ast, parseMs } = useMemo(() => timeParse(parseSpec, deferredText), [parseSpec, deferredText]);
-  const report = useMemo(() => describeProblems(ast), [ast]);
+  const report = useMemo(() => createProblemReporter(parseSpec)(deferredText), [parseSpec, deferredText]);
   const unrecognizedLines = new Set(ast.unrecognized.map(({ line }) => line));
   const isModified = specText !== preset.specText;
   const problems = problemCount(report);
