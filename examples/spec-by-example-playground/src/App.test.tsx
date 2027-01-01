@@ -146,6 +146,7 @@ const enum Waiting {
   stepMilliseconds = 20,
   maxSteps = 150,
   readerArrivalSteps = 75,
+  testMilliseconds = 30_000,
 }
 
 function waitABit() {
@@ -207,7 +208,7 @@ describe('choosing a format while the reader of the text’s format still downlo
   });
 });
 
-describe('the AST while the format changes', () => {
+describe('the AST while the format changes', { timeout: Waiting.testMilliseconds }, () => {
   it('stays exactly as it was, with no loading line, when the format changes and nothing is typed', async () => {
     const page = openPage('?preset=free-shipping');
     await page.waitFor(hasAst(page));

@@ -5,14 +5,14 @@ import { AstTree, type FlippedBranches } from './components/AstTree.tsx';
 import { SpecEditor } from './components/SpecEditor.tsx';
 import { createFormats, createParser, transcode } from './formats.ts';
 import { createPresets } from './presets.ts';
-import { createSpecReducer, createSpecState } from './spec-state.ts';
+import { createSpecReducer, createSpecState, parseAstOnScreen, pointAtTextOnScreen } from './spec-state.ts';
 import { useCopied } from './use-copied.ts';
 import { useTheme } from './use-theme.ts';
 
 export function App() {
   const [presets] = useState(createPresets);
   const [formats] = useState(createFormats);
-  const [reduceSpec] = useState(() => createSpecReducer(transcode));
+  const [reduceSpec] = useState(() => createSpecReducer({ transcode, createParser }));
   const [spec, dispatch] = useReducer(reduceSpec, undefined, () => {
     const preset = readInitialChoice(presets, 'preset');
     const format = readInitialChoice(formats, 'format');
@@ -24,12 +24,12 @@ export function App() {
   const { theme, toggleTheme } = useTheme();
   const { copied, copy } = useCopied();
 
-  // Deferring the whole state keeps the text, its format and the readers from the same moment.
+  // Reading the AST a keystroke behind keeps typing quick; Asciidoctor takes tens of milliseconds per read.
   const deferredSpec = useDeferredValue(spec);
-  const read = deferredSpec.readers[deferredSpec.format.id];
+  const { astSource, readers: sourceReaders } = deferredSpec;
+  const parsedAst = useMemo(() => parseAstOnScreen({ astSource, readers: sourceReaders }), [astSource, sourceReaders]);
+  const ast = parsedAst && pointAtTextOnScreen(parsedAst, specText);
   const hasReader = format.id in readers;
-  const parse = useMemo(() => read && createParser(read), [read]);
-  const ast = useMemo(() => parse?.(deferredSpec.specText), [parse, deferredSpec.specText]);
   const unrecognized = ast?.unrecognized ?? [];
   const unrecognizedLines = new Set(unrecognized.map(({ line }) => line));
   const isBlank = specText.trim() === '';
