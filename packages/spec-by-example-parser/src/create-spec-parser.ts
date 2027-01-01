@@ -1,4 +1,8 @@
-export type SpecAst = unknown;
+import type { Feature } from './generated/ast.ts';
+
+export type * from './generated/ast.ts';
+
+export type SpecAst = Feature;
 
 export type SpecRule = unknown;
 
