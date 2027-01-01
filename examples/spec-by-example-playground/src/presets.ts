@@ -13,8 +13,9 @@ import {
 import draftSpec from './specs/free-shipping-draft.spec.md?raw';
 import freeShippingSpec from './specs/free-shipping.spec.md?raw';
 import refundsSpec from './specs/refunds.spec.md?raw';
+import shippingRatesSpec from './specs/shipping-rates.spec.md?raw';
 
-export type PresetId = 'free-shipping' | 'refunds' | 'free-shipping-draft' | 'empty';
+export type PresetId = 'shipping-rates' | 'free-shipping' | 'refunds' | 'free-shipping-draft' | 'empty';
 
 export type Preset = {
   id: PresetId;
@@ -24,6 +25,8 @@ export type Preset = {
   specText: string;
   /** What the rules look like in the caller's code, shown as written in the RFC. */
   ruleSources: string[];
+  /** Kept apart from `parseSpec` so another reader can parse with the same rules. */
+  rules: SpecRule[];
   parseSpec: ParseSpec;
 };
 
@@ -44,21 +47,39 @@ export function createPresets(): Preset[] {
     ["scenario({ under: 'Scenarios' })", scenario({ under: 'Scenarios' })],
     ["steps({ list: 'ordered', mode: 'sequential' })", steps({ list: 'ordered', mode: 'sequential' })],
   ];
+  const ratesRules: RuleEntry[] = [
+    ['title()', title()],
+    ['description()', description()],
+    ["concept({ under: 'Concepts' })", concept({ under: 'Concepts' })],
+    ["scenario({ under: 'Scenarios' })", scenario({ under: 'Scenarios' })],
+    ["steps({ list: 'ordered', mode: 'sequential' })", steps({ list: 'ordered', mode: 'sequential' })],
+    ["loop({ table: 'Loop' })", loop({ table: 'Loop' })],
+  ];
   const packageRules = defaultSpecRules();
   const defaultRules = packageRules.map((rule): RuleEntry => ['...defaultSpecRules()', rule]);
 
   const toPreset = (
-    fields: Omit<Preset, 'ruleSources' | 'parseSpec'>,
+    fields: Omit<Preset, 'ruleSources' | 'rules' | 'parseSpec'>,
     entries: RuleEntry[],
   ): Preset => {
     const uniqueSources = new Set(entries.map(([source]) => source));
     const rules = entries.map(([, rule]) => rule);
     const parseSpec = createSpecParser({ rules });
 
-    return { ...fields, ruleSources: [...uniqueSources], parseSpec };
+    return { ...fields, ruleSources: [...uniqueSources], rules, parseSpec };
   };
 
   return [
+    toPreset(
+      {
+        id: 'shipping-rates',
+        fileName: 'shipping-rates.spec.md',
+        label: 'Shipping rates',
+        summary: '272 lines · 5 concepts, 20 scenarios, 13 loops',
+        specText: shippingRatesSpec,
+      },
+      ratesRules,
+    ),
     toPreset(
       {
         id: 'free-shipping',
