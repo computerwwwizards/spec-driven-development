@@ -10,18 +10,24 @@ type Unrecognized = SpecAst['unrecognized'];
  */
 export function createProblemReporter(parseSpec: ParseSpec): ReportProblems {
   return (specText) => {
-    const { scenarios, unrecognized } = parseSpec(specText);
-    const lastLine = unrecognized.at(-1)?.line ?? 0;
-    const gutterWidth = String(lastLine).length;
-    const runs = groupConsecutiveLines(unrecognized);
-    const lineProblems = runs.map((run) => describeRun(run, gutterWidth));
-    const scenarioProblems = scenarios.length === 0 ? ['no scenarios found'] : [];
-    const problems = [...lineProblems, ...scenarioProblems];
-    const noun = problems.length === 1 ? 'problem' : 'problems';
-    const heading = `${problems.length} ${noun}`;
+    const ast = parseSpec(specText);
 
-    return [heading, ...problems].join('\n\n');
+    return describeProblems(ast);
   };
+}
+
+/** The same report for an AST already parsed, whichever reader produced it. */
+export function describeProblems({ scenarios, unrecognized }: SpecAst): string {
+  const lastLine = unrecognized.at(-1)?.line ?? 0;
+  const gutterWidth = String(lastLine).length;
+  const runs = groupConsecutiveLines(unrecognized);
+  const lineProblems = runs.map((run) => describeRun(run, gutterWidth));
+  const scenarioProblems = scenarios.length === 0 ? ['no scenarios found'] : [];
+  const problems = [...lineProblems, ...scenarioProblems];
+  const noun = problems.length === 1 ? 'problem' : 'problems';
+  const heading = `${problems.length} ${noun}`;
+
+  return [heading, ...problems].join('\n\n');
 }
 
 /** Consecutive lines are one problem: a table that no rule reads is one mistake, not four. */

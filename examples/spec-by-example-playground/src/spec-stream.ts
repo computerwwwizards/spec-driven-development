@@ -1,4 +1,10 @@
-import type { ParseSpec, Scenario, SpecAst, Step } from '@computerwwwizards/spec-by-example-parser';
+import type { Scenario, SpecAst, Step } from '@computerwwwizards/spec-by-example-parser';
+
+/**
+ * `parseSpec` from `createSpecParser`, or a wrapper that first reads the text
+ * somewhere else (a worker) and so can only answer with a promise.
+ */
+export type ParseSpecText = (specText: string) => SpecAst | PromiseLike<SpecAst>;
 
 export type SplitWhen = (before: SpecAst, now: SpecAst) => boolean;
 
@@ -17,7 +23,7 @@ type Unrecognized = SpecAst['unrecognized'];
  * whole `unrecognized` list, so a runner never starts half of a broken spec.
  */
 export function toStream(
-  parseSpec: ParseSpec,
+  parseSpec: ParseSpecText,
   { splitWhen = startsAnotherPart }: StreamOptions = {},
 ): ParseStream {
   return async function* parseStream(specStream) {
@@ -58,7 +64,7 @@ export function toStream(
     let lineNumber = 0;
 
     for await (const textSoFar of readLineByLine(specStream)) {
-      const now = parseSpec(textSoFar);
+      const now = await parseSpec(textSoFar);
       lineNumber += 1;
       const chunk = before && splitWhen(before, now) ? cut(before, now, lineNumber - 1) : undefined;
       if (chunk) yield chunk;

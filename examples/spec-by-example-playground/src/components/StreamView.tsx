@@ -1,15 +1,10 @@
-import type {
-  Concept,
-  ParseSpec,
-  Scenario,
-  Segment,
-  SpecAst,
-  Step,
-} from '@computerwwwizards/spec-by-example-parser';
+import type { Concept, Scenario, Segment, SpecAst, Step } from '@computerwwwizards/spec-by-example-parser';
 import { Play, RotateCcw, Square, TriangleAlert, Waves } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { toStream, type StreamOptions } from '../spec-stream.ts';
-import type { ArrivedChunk, StreamRun } from '../use-stream-run.ts';
+import type { ReaderId } from '../reader-choice.ts';
+import type { ParseSpecText, StreamOptions } from '../spec-stream.ts';
+import type { ArrivedChunk, StreamPace, StreamRun } from '../use-stream-run.ts';
+import { StreamTimeline } from './StreamTimeline.tsx';
 import { Badge, Button, SegmentedControl } from './ui.tsx';
 
 type Speed = 'slow' | 'normal' | 'fast';
@@ -18,14 +13,16 @@ type Split = 'part' | 'step';
 type StreamViewProps = {
   run: StreamRun;
   specText: string;
-  parseSpec: ParseSpec;
+  parse: ParseSpecText;
+  reader: ReaderId;
+  readerLabels: Record<ReaderId, string>;
 };
 
-export function StreamView({ run, specText, parseSpec }: StreamViewProps) {
+export function StreamView({ run, specText, parse, reader, readerLabels }: StreamViewProps) {
   const [speed, setSpeed] = useState<Speed>('normal');
   const [split, setSplit] = useState<Split>('part');
   const listRef = useRef<HTMLDivElement>(null);
-  const { status, chunks, sentCharacters } = run;
+  const { status, chunks, sentCharacters, timings, elapsedMs } = run;
   const isRunning = status === 'running';
   const total = specText.length;
   const progress = total === 0 ? 0 : sentCharacters / total;
@@ -38,16 +35,15 @@ export function StreamView({ run, specText, parseSpec }: StreamViewProps) {
 
   const play = () => {
     const options = streamOptions(split);
-    const parseStream = toStream(parseSpec, options);
     const pace = paceOf(speed);
-    run.start({ specText, parseStream, ...pace });
+    run.start({ specText, reader, parse, streamOptions: options, pace });
   };
 
   return (
     <div className="absolute inset-0 flex flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
         {isRunning ? (
-          <Button onClick={run.reset}>
+          <Button onClick={run.stop}>
             <Square className="size-3.5" /> Stop
           </Button>
         ) : (
@@ -94,6 +90,8 @@ export function StreamView({ run, specText, parseSpec }: StreamViewProps) {
         <CallPreview split={split} />
       </div>
 
+      <StreamTimeline timings={timings} activeReader={reader} readerLabels={readerLabels} elapsedMs={elapsedMs} />
+
       <div ref={listRef} className="min-h-0 flex-1 overflow-auto px-3 py-3">
         {status === 'idle' ? (
           <EmptyStream />
@@ -121,11 +119,12 @@ function streamOptions(split: Split): StreamOptions {
   return { splitWhen: (before, now) => countSteps(now) > countSteps(before) };
 }
 
-function paceOf(speed: Speed): { charactersPerTick: number; tickMs: number } {
-  if (speed === 'slow') return { charactersPerTick: 4, tickMs: 90 };
-  if (speed === 'fast') return { charactersPerTick: 24, tickMs: 25 };
+/** About 180, 1,070 and 4,270 characters a second: a 7.7 KB spec takes 43, 7 and 2 seconds to arrive. */
+function paceOf(speed: Speed): StreamPace {
+  if (speed === 'slow') return { charactersPerTick: 8, tickMs: 45 };
+  if (speed === 'fast') return { charactersPerTick: 192, tickMs: 45 };
 
-  return { charactersPerTick: 8, tickMs: 45 };
+  return { charactersPerTick: 48, tickMs: 45 };
 }
 
 function CallPreview({ split }: { split: Split }) {
