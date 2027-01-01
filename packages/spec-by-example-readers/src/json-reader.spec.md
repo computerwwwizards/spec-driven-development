@@ -51,3 +51,19 @@ The examples parse each JSON spec and its Markdown version. The draft misspells 
 * line "19" is unrecognized: "    "Shipping cost of an empty order": {}"
 * no other line is unrecognized
 * apart from the unrecognized lines, both give the same AST
+
+### A step with no text is reported
+
+A step with no text is no step, as `2.` alone in Markdown, so its line is reported.
+
+* the developer parses the JSON spec "free-shipping-empty-step.spec.json" and its Markdown version "free-shipping.spec.md"
+* line "17" is unrecognized: "        """
+* no other line is unrecognized
+* apart from the unrecognized lines, both give the same AST
+
+### A description paragraph with no text is reported
+
+* the developer parses the JSON spec "free-shipping-empty-paragraph.spec.json" and its Markdown version "free-shipping.spec.md"
+* line "5" is unrecognized: "    """
+* no other line is unrecognized
+* apart from the unrecognized lines, both give the same AST

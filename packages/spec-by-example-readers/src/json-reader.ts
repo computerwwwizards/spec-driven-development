@@ -133,6 +133,7 @@ function toParagraphs(property: JsonNode, source: JsonSource): SpecNode[] {
 
   if (isScalar(value)) {
     const words = wordsOf(value, source);
+    if (words.length === 0) return [{ kind: 'other', lines: source.linesOf(property) }];
 
     return [{ kind: 'paragraph', words, lines: source.linesOf(property) }];
   }
@@ -141,17 +142,20 @@ function toParagraphs(property: JsonNode, source: JsonSource): SpecNode[] {
   const keyLines = [...source.linesOf(key), ...source.bracketLinesOf(value)];
   const items = value.children ?? [];
   const paragraphs = items.map((item): SpecNode => {
-    if (!isScalar(item)) return { kind: 'other', lines: source.linesOf(item) };
-    const words = wordsOf(item, source);
+    const words = isScalar(item) ? wordsOf(item, source) : [];
+    // A paragraph with no text is no paragraph, as in Markdown, so its line is reported.
+    if (words.length === 0) return { kind: 'other', lines: source.linesOf(item) };
 
     return { kind: 'paragraph', words, lines: source.linesOf(item) };
   });
   const keyNode: SpecNode = { kind: 'other', lines: keyLines };
-  const [first, ...rest] = paragraphs;
-  if (first?.kind !== 'paragraph') return [keyNode, ...paragraphs];
-  const lines = [...keyLines, ...first.lines];
+  // The key belongs to the first paragraph with text, so it is reported only when none has text.
+  const firstIndex = paragraphs.findIndex(({ kind }) => kind === 'paragraph');
+  if (firstIndex === -1) return [keyNode, ...paragraphs];
 
-  return [{ ...first, lines }, ...rest];
+  return paragraphs.map((paragraph, index) =>
+    index === firstIndex ? { ...paragraph, lines: [...keyLines, ...paragraph.lines] } : paragraph,
+  );
 }
 
 /** A scenario or a concept: its name is the key, and what it holds is the value. */
@@ -206,14 +210,15 @@ function toList(property: JsonNode, order: SpecListOrder, stepArray: JsonNode, s
 
 /**
  * A step is a text, or a one-key object whose key is the text and whose value
- * holds its own steps and tables. Anything else keeps no text, so the rules
- * skip it and its lines are reported.
+ * holds its own steps and tables. Anything else, an empty text included,
+ * keeps no text, so the rules skip it and its lines are reported.
  */
 function toListItem(stepItem: JsonNode, source: JsonSource): { item: SpecListItem; labelLines: SpecLines } {
   if (isScalar(stepItem)) {
     const words = wordsOf(stepItem, source);
+    const labelLines = words.length > 0 ? source.linesOf(stepItem) : [];
 
-    return { item: { words, children: [] }, labelLines: source.linesOf(stepItem) };
+    return { item: { words, children: [] }, labelLines };
   }
 
   const [onlyProperty, ...extraProperties] = stepItem.type === 'object' ? (stepItem.children ?? []) : [];
