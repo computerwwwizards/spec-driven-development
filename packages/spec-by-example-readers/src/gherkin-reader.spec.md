@@ -56,3 +56,12 @@ Gherkin blames `@free shipping` (a tag holds no space), so the reader leaves tha
 * line "2" is unrecognized: "  @free shipping"
 * no other line is unrecognized
 * apart from the unrecognized lines, both give the same AST
+
+### A step with no text is reported
+
+A step with no text is no step, as `2.` alone in Markdown, so its line is reported.
+
+* the developer parses the Gherkin spec "free-shipping-empty-step.feature" and its Markdown version "free-shipping.spec.md"
+* line "8" is unrecognized: "    * "
+* no other line is unrecognized
+* apart from the unrecognized lines, both give the same AST

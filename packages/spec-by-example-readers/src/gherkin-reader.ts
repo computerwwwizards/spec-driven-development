@@ -154,7 +154,10 @@ function toScenarioNode(scenario: Scenario): SpecNode {
   const lines = [scenario.location.line];
   const tables = scenario.examples.flatMap(toLoopTables);
   const stepItems = scenario.steps.map(toStepItem);
-  const stepLines = scenario.steps.map((step) => step.location.line);
+  // A step with no text is no step, so its line stays out and is reported.
+  const stepLines = scenario.steps.flatMap((step, index) =>
+    stepItems[index]?.words.length ? [step.location.line] : [],
+  );
   const stepList: SpecNode[] =
     stepItems.length > 0 ? [{ kind: 'list', order: 'ordered', items: stepItems, lines: stepLines }] : [];
   const children = [...tables, ...stepList];
