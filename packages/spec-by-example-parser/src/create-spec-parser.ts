@@ -8,7 +8,7 @@ export type ParseSpec = (specText: string) => SpecAst;
 
 export type SpecParserOptions = {
   rules: SpecRule[];
-  read?: SpecReader;
+  read: SpecReader;
 };
 
 export const createSpecParser = (_options: SpecParserOptions): ParseSpec => {
