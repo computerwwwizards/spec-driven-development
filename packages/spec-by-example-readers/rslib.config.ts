@@ -6,6 +6,7 @@ export default defineConfig({
       'markdown-it-reader': './src/markdown-it-reader.ts',
       'pandoc-reader': './src/pandoc-reader.ts',
       'node-pandoc-reader': './src/node-pandoc-reader.ts',
+      'gherkin-reader': './src/gherkin-reader.ts',
     },
   },
   lib: [

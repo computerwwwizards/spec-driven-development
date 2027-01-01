@@ -306,6 +306,9 @@ importers:
       '@computerwwwizards/spec-glue':
         specifier: workspace:*
         version: link:../spec-glue
+      '@cucumber/gherkin':
+        specifier: ^43.1.2
+        version: 43.1.2
       '@microsoft/api-extractor':
         specifier: ^7.61.2
         version: 7.61.2(@types/node@26.6.12)
@@ -382,6 +385,12 @@ packages:
 
   '@blazediff/core@1.10.0':
     resolution: {integrity: sha512-AOQff0zgR7cGsZL+4E7hVkmujoPUpm0J9xzWGWZj5wCjd3gmxESXAPfKyuzs93VdpQNFhHlBhfOjrcZ+XTERtQ==}
+
+  '@cucumber/gherkin@43.1.2':
+    resolution: {integrity: sha512-f7sx8NUuRZJDwvTEbwyDp8DWpZxFl1STiA/skPIrf3SfkFRhNUDat5CjtiUoyzFaFsfywZxJE2N94mG5g7LmZQ==}
+
+  '@cucumber/messages@35.0.0':
+    resolution: {integrity: sha512-lubB5srgXxXwz9uVIJXdk4dm+CdKj7qfrGNHqFvlBtt4wrUb9413KBOJUpdUWTasJmQe9pYAa2rYNIl3yfW4Ag==}
 
   '@emnapi/core@1.11.0':
     resolution: {integrity: sha512-l9Oo58x0HOP5znGzVhYW9U3e5wVuA4LAZU2AGezTmkhO1CgQRFDhDg4nneHsu/t3WniXg9QrG2nIXL/ZS8ln8Q==}
@@ -2472,6 +2481,12 @@ snapshots:
   '@bjorn3/browser_wasi_shim@0.4.2': {}
 
   '@blazediff/core@1.10.0': {}
+
+  '@cucumber/gherkin@43.1.2':
+    dependencies:
+      '@cucumber/messages': 35.0.0
+
+  '@cucumber/messages@35.0.0': {}
 
   '@emnapi/core@1.11.0':
     dependencies:

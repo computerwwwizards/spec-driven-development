@@ -13,6 +13,9 @@
     },
     "./pandoc/node": {
       "import": "./src/node-pandoc-reader.ts"
+    },
+    "./gherkin": {
+      "import": "./src/gherkin-reader.ts"
     }
   },
   "license": "MIT",
@@ -48,6 +51,10 @@
       "./pandoc/node": {
         "types": "./dist/node-pandoc-reader.d.ts",
         "import": "./dist/node-pandoc-reader.js"
+      },
+      "./gherkin": {
+        "types": "./dist/gherkin-reader.d.ts",
+        "import": "./dist/gherkin-reader.js"
       }
     }
   },
@@ -61,11 +68,15 @@
   "peerDependencies": {
     "@bjorn3/browser_wasi_shim": "^0.4.2",
     "@computerwwwizards/spec-by-example-parser": "workspace:^",
+    "@cucumber/gherkin": "^43.1.2",
     "markdown-it": "^15.2.1",
     "pandoc-wasm": "^1.2.0"
   },
   "peerDependenciesMeta": {
     "@bjorn3/browser_wasi_shim": {
+      "optional": true
+    },
+    "@cucumber/gherkin": {
       "optional": true
     },
     "markdown-it": {
@@ -79,6 +90,7 @@
     "@bjorn3/browser_wasi_shim": "0.4.2",
     "@computerwwwizards/spec-by-example-parser": "workspace:*",
     "@computerwwwizards/spec-glue": "workspace:*",
+    "@cucumber/gherkin": "^43.1.2",
     "@microsoft/api-extractor": "^7.61.2",
     "@rslib/core": "^1.1.4",
     "@types/node": "^26.6.12",
