@@ -45,6 +45,7 @@ import {
   steps,
   title,
 } from '@computerwwwizards/spec-by-example-parser';
+import { read } from './read-spec';
 
 const specRules = [
   title(),
@@ -53,7 +54,7 @@ const specRules = [
   steps({ list: 'ordered', mode: 'sequential' }),
   loop({ table: 'Loop' }),
 ];
-const parseSpec = createSpecParser({ rules: specRules });
+const parseSpec = createSpecParser({ rules: specRules, read });
 
 const ast = parseSpec(specText);
 // ast → {
@@ -130,6 +131,7 @@ import {
   title,
   toStream,
 } from '@computerwwwizards/spec-by-example-parser';
+import { read } from './read-spec';
 import { run } from './runner';
 
 const specRules = [
@@ -139,7 +141,7 @@ const specRules = [
   scenario({ under: 'Scenarios' }),
   steps({ list: 'ordered', mode: 'sequential' }),
 ];
-const parseSpec = createSpecParser({ rules: specRules });
+const parseSpec = createSpecParser({ rules: specRules, read });
 const parseStream = toStream(parseSpec);
 
 const response = await fetch('/refunds.spec.md');
@@ -189,6 +191,7 @@ import {
   steps,
   title,
 } from '@computerwwwizards/spec-by-example-parser';
+import { read } from './read-spec';
 
 const specRules = [
   title(),
@@ -197,7 +200,7 @@ const specRules = [
   steps({ list: 'ordered', mode: 'sequential' }),
   loop({ table: 'Loop' }),
 ];
-const parseSpec = createSpecParser({ rules: specRules });
+const parseSpec = createSpecParser({ rules: specRules, read });
 const reportProblems = createProblemReporter(parseSpec);
 
 const report = reportProblems(specText);
@@ -224,17 +227,20 @@ console.log(report);
 
 ### Inject the reader
 
-The parser receives the reader as an option. To read YAML only that changes, and the rules stay the same:
+The parser receives the reader in `read` and has no reader of its own. To read YAML only that changes, and the rules stay the same:
 
 ```ts
-const parseSpec = createSpecParser({ rules: specRules });
+const parseSpec = createSpecParser({ rules: specRules, read });
 const parseYaml = createSpecParser({ rules: specRules, read: readYaml });
 ```
 
 The reader knows how each thing is written. The title is `# Free shipping` in a `.spec.md` and `feature: Free shipping` in a YAML, and the rule `title()` works for both.
 
+The readers live in `@computerwwwizards/spec-by-example-readers`, one entry per reader. The library behind each reader is an optional peer dependency, so a project installs only the library of the reader it imports, and the parser has no dependencies.
+
 - **Discarded:** one parser per format, because it would repeat the same rules.
-- **Cost:** each new format needs its reader.
+- **Discarded:** a default reader inside the parser, because every project would install its library, even a project that reads with another reader.
+- **Cost:** each new format needs its reader, and each project picks a reader, even for a `.spec.md`.
 
 ### Inject the rules
 
