@@ -6,7 +6,6 @@
   --page: #ffffff;
   --side: #f5f5f5;
   --item: #ffffff;
-  --on: #ebebeb;
   --line: #d4d4d4;
   --field: #858585;
   --ink: #1f1f1f;
@@ -15,15 +14,12 @@
   --var: #6232b8;
   --lit: #17694a;
   --error: #b42318;
-  --warning: #7d5800;
-  --suggestion: #1d5fbf;
 }
 
 .dark {
   --page: #191919;
   --side: #242424;
   --item: #2d2d2d;
-  --on: #383838;
   --line: #404040;
   --field: #7a7a7a;
   --ink: #e0e0e0;
@@ -32,8 +28,6 @@
   --var: #c9b1ff;
   --lit: #9fd6b0;
   --error: #ff958a;
-  --warning: #f0cf65;
-  --suggestion: #8bbcff;
 }
 
 @theme inline {
@@ -42,7 +36,6 @@
   --color-page: var(--page);
   --color-side: var(--side);
   --color-item: var(--item);
-  --color-on: var(--on);
   --color-line: var(--line);
   --color-ink: var(--ink);
   --color-soft: var(--soft);
@@ -50,8 +43,6 @@
   --color-var: var(--var);
   --color-lit: var(--lit);
   --color-error: var(--error);
-  --color-warning: var(--warning);
-  --color-suggestion: var(--suggestion);
 }
 
 @layer base {

@@ -1,7 +1,5 @@
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
-import type { FindingLevel } from '../report/problem-report.ts';
-import type { WordRule } from '../report/word-linter.ts';
 import { newRuleSpec, type RuleKind, type RuleSpec } from '../rule-specs.ts';
 
 export type RuleRow = { id: string; spec: RuleSpec };
@@ -137,71 +135,16 @@ function RuleInputs({ spec, onChange }: { spec: RuleSpec; onChange: (spec: RuleS
   }
 }
 
-type ReportRulesProps = {
-  wordRules: WordRule[];
-  foundByRule: ReadonlyMap<string, number>;
-  onChange: (wordRules: WordRule[]) => void;
-};
-
-export function ReportRules({ wordRules, foundByRule, onChange }: ReportRulesProps) {
-  const update = (id: string, change: Partial<WordRule>) =>
-    onChange(wordRules.map((rule) => (rule.id === id ? { ...rule, ...change } : rule)));
-  const remove = (id: string) => onChange(wordRules.filter((rule) => rule.id !== id));
-  const add = () => {
-    const id = crypto.randomUUID();
-    onChange([...wordRules, { id, words: '', message: '', level: 'warning' }]);
-  };
-
-  return (
-    <>
-      {wordRules.map((rule, index) => {
-        const found = foundByRule.get(rule.id) ?? 0;
-
-        return (
-          <RuleCard
-            key={rule.id}
-            name="Words to avoid"
-            count={found === 0 ? 'none found' : `${found} found`}
-            isEmpty={found === 0}
-            removeLabel={`Remove rule ${index + 1}`}
-            onRemove={() => remove(rule.id)}
-          >
-            <div className="flex flex-col gap-2 pr-2 pb-2.5">
-              <LabeledField label="Words" padded={false}>
-                <input type="text" value={rule.words} onChange={(event) => update(rule.id, { words: event.target.value })} className="control" />
-              </LabeledField>
-              <LabeledField label="Message" padded={false}>
-                <input type="text" value={rule.message} onChange={(event) => update(rule.id, { message: event.target.value })} className="control" />
-              </LabeledField>
-              <LabeledField label="Level" padded={false}>
-                <select value={rule.level} onChange={(event) => update(rule.id, { level: toLevel(event.target.value) })} className="control">
-                  <option value="error">Error</option>
-                  <option value="warning">Warning</option>
-                  <option value="suggestion">Suggestion</option>
-                </select>
-              </LabeledField>
-            </div>
-          </RuleCard>
-        );
-      })}
-      <button type="button" onClick={add} className="control flex-none cursor-pointer text-left">
-        Add a rule
-      </button>
-    </>
-  );
-}
-
 type RuleCardProps = {
   name: string;
   hint?: string;
   count: string;
   isEmpty: boolean;
-  removeLabel?: string;
   onRemove: () => void;
   children: ReactNode;
 };
 
-function RuleCard({ name, hint, count, isEmpty, removeLabel = `Remove ${name}`, onRemove, children }: RuleCardProps) {
+function RuleCard({ name, hint, count, isEmpty, onRemove, children }: RuleCardProps) {
   return (
     <div className="flex-none rounded-md border bg-item py-0.5 pr-1 pl-3">
       <div className="flex min-h-11 items-center gap-2">
@@ -211,7 +154,7 @@ function RuleCard({ name, hint, count, isEmpty, removeLabel = `Remove ${name}`, 
         <span className={`text-[13px] ${isEmpty ? 'text-soft' : 'text-ink'}`}>{count}</span>
         <button
           type="button"
-          aria-label={removeLabel}
+          aria-label={`Remove ${name}`}
           onClick={onRemove}
           className="flex size-11 flex-none cursor-pointer items-center justify-center border-0 bg-transparent text-soft"
         >
@@ -223,9 +166,9 @@ function RuleCard({ name, hint, count, isEmpty, removeLabel = `Remove ${name}`, 
   );
 }
 
-function LabeledField({ label, padded = true, children }: { label: string; padded?: boolean; children: ReactNode }) {
+function LabeledField({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className={`grid grid-cols-[76px_minmax(0,1fr)] items-center gap-2 ${padded ? 'pr-2 pb-2.5' : ''}`}>
+    <label className="grid grid-cols-[76px_minmax(0,1fr)] items-center gap-2 pr-2 pb-2.5">
       <span className="text-[14.4px] text-soft">{label}</span>
       {children}
     </label>
@@ -248,8 +191,4 @@ function describeKind(kind: RuleKind): { name: string; hint?: string } {
 
 function ruleKinds(): RuleKind[] {
   return ['title', 'description', 'concept', 'scenario', 'steps', 'loop', 'data'];
-}
-
-function toLevel(value: string): FindingLevel {
-  return value === 'error' || value === 'suggestion' ? value : 'warning';
 }
