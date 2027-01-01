@@ -7,7 +7,9 @@
  * - Frontends (Markdown, AsciiDoc, etc.) MUST ONLY parse recognized executable
  *   sections (`Concepts` and `Scenarios`).
  * - All prose, lists, variables, and tables outside those sections MUST be
- *   discarded before emitting this AST—even if they use valid syntax.
+ *   discarded before emitting this AST—even if they use valid syntax. The one
+ *   exception is the paragraph right under the title, kept as
+ *   `Feature.description`.
  * - Inside executable sections, any table not explicitly marked as `Data` or
  *   `Loop` is human-only documentation and MUST be omitted.
  * - No external I/O, cross-file imports, tags, teardown hooks, host formatting
@@ -76,6 +78,9 @@ model Table {
  *   literal cell values).
  */
 model LoopTable {
+  /** Label of the table, taken from its caption (e.g. `: Loop: orders`). */
+  name?: Identifier;
+
   @minItems(1)
   columns: Identifier[];
   @minItems(1)
@@ -125,6 +130,7 @@ model ScopeBindings {
 
 /** Plain prose fragment inside a `Step.text` or `Concept.signature`. */
 model TextSegment {
+  kind: "text";
   @minLength(1)
   value: string;
 }
@@ -135,6 +141,7 @@ model TextSegment {
  * does NOT perform a variable lookup.
  */
 model ParamSegment {
+  kind: "param";
   name: Identifier;
 }
 
@@ -151,6 +158,7 @@ model ParamSegment {
  *   `bindings`).
  */
 model VarRefSegment {
+  kind: "var";
   name: Identifier;
 }
 
@@ -159,6 +167,7 @@ model VarRefSegment {
  * Empty string `""` is permitted to stay consistent with `Table` cells.
  */
 model ScalarLiteralSegment {
+  kind: "literal";
   value: string;
 }
 
@@ -270,6 +279,10 @@ model Scenario {
 model Feature {
   @minLength(1)
   title: string;
+
+  /** The paragraph right under the title, saying what the spec is about. */
+  description?: string;
+
   concepts: Concept[];
   bindings?: ScopeBindings;
   @minItems(1)

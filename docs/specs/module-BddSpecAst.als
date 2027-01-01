@@ -4,6 +4,7 @@ module BddSpecAst
 sig Identifier {}
 sig TextValue {}
 sig FeatureTitle {}
+sig FeatureDescription {}
 sig ScenarioName {}
 sig Row {}
 
@@ -18,6 +19,7 @@ sig Table {
 }
 
 sig LoopTable {
+  name: lone Identifier,
   columns: some Identifier,
   rows: some Row
 }
@@ -68,6 +70,7 @@ sig Scenario {
 
 sig Feature {
   title: one FeatureTitle,
+  description: lone FeatureDescription,
   concepts: set Concept,
   bindings: lone ScopeBindings,
   scenarios: some Scenario
