@@ -1,5 +1,7 @@
-import type { SpecAst } from '@computerwwwizards/spec-by-example-parser';
+import type { SpecAst, StepBlock } from '@computerwwwizards/spec-by-example-parser';
+import { isDeepStrictEqual } from 'node:util';
 import { describe, expect, it } from 'vitest';
+import { createFixtures } from './fixtures/fixtures.ts';
 import { createFormats, createParser, type FormatId, type SpecFormat, transcode } from './formats.ts';
 import { createPresets, type Preset } from './presets.ts';
 
@@ -40,11 +42,40 @@ function withoutUnrecognized({ unrecognized: _unrecognized, ...rest }: SpecAst) 
   return rest;
 }
 
-function presetById(id: Preset['id']): Preset {
-  const found = createPresets().find((preset) => preset.id === id);
-  if (!found) throw new Error(`No preset ${id}`);
+function findFixture(id: string): Preset {
+  const found = createFixtures().find((fixture) => fixture.id === id);
+  if (!found) throw new Error(`No fixture ${id}`);
 
   return found;
+}
+
+function examplesAndFixtures(): Preset[] {
+  const presets = createPresets();
+  const fixtures = createFixtures();
+
+  return [...presets, ...fixtures];
+}
+
+function withoutStepsAtOnce(block: StepBlock): StepBlock {
+  const steps = block.steps.map(({ substeps, ...step }) => {
+    if (!substeps || substeps.mode === 'concurrent') return step;
+    const kept = withoutStepsAtOnce(substeps);
+
+    return { ...step, substeps: kept };
+  });
+
+  return { ...block, steps };
+}
+
+/** The AST a format without concepts and steps at once can give for a spec. */
+function heldByEveryFormat(ast: SpecAst): SpecAst {
+  const scenarios = ast.scenarios.map((scenario) => {
+    const body = withoutStepsAtOnce(scenario.body);
+
+    return { ...scenario, body };
+  });
+
+  return { ...ast, concepts: [], scenarios };
 }
 
 const editedMarkdown = `# Free shipping for members
@@ -132,18 +163,19 @@ describe('switching the format rewrites the text in the new format', () => {
     const loaded = await loadFormats();
     const source = loaded[from];
     const target = loaded[to];
-    const astsByExample = createPresets().map(({ id, specTexts }) => {
+    const specs = examplesAndFixtures();
+    const astsByExample = specs.map(({ id, specTexts }) => {
       const switched = source.switchTo(specTexts[from], target.format);
       const after = target.parse(switched);
 
       return [id, withoutUnrecognized(after), after.unrecognized.length > 0] as const;
     });
-    const expected = createPresets().map(({ id, specTexts }) => {
+    const expected = specs.map(({ id, specTexts }) => {
       const before = source.parse(specTexts[from]);
-      const losesConcepts = !holdsEveryShape(to) && before.concepts.length > 0;
-      const kept = losesConcepts ? { ...before, concepts: [] } : before;
+      const kept = holdsEveryShape(to) ? before : heldByEveryFormat(before);
+      const losesParts = !isDeepStrictEqual(kept, before);
 
-      return [id, withoutUnrecognized(kept), before.unrecognized.length > 0 || losesConcepts] as const;
+      return [id, withoutUnrecognized(kept), before.unrecognized.length > 0 || losesParts] as const;
     });
 
     expect(astsByExample).toEqual(expected);
@@ -152,7 +184,7 @@ describe('switching the format rewrites the text in the new format', () => {
   it.each(directions())('every example both formats hold comes out as the same example written in the other format, from $name', async ({ from, to }) => {
     const loaded = await loadFormats();
     const readsCleanly = (formatId: FormatId, specText: string) => loaded[formatId].parse(specText).unrecognized.length === 0;
-    const clean = createPresets().filter(({ specTexts }) => readsCleanly(from, specTexts[from]) && readsCleanly(to, specTexts[to]));
+    const clean = examplesAndFixtures().filter(({ specTexts }) => readsCleanly(from, specTexts[from]) && readsCleanly(to, specTexts[to]));
     const switched = clean.map(({ id, specTexts }) => [id, loaded[from].switchTo(specTexts[from], loaded[to].format)]);
     const expected = clean.map(({ id, specTexts }) => [id, specTexts[to]]);
 
@@ -283,7 +315,7 @@ describe('the example with mistakes keeps every mistake in sight', () => {
 
   it.each(directions())('from $name, each mistake is still on a line no rule reads', async ({ from, to }) => {
     const loaded = await loadFormats();
-    const draft = presetById('free-shipping-draft');
+    const draft = findFixture('free-shipping-draft');
     const switched = loaded[from].switchTo(draft.specTexts[from], loaded[to].format);
     const unrecognizedTexts = loaded[to].parse(switched).unrecognized.map(({ text }) => text);
     const found = mistakes.map((mistake) => unrecognizedTexts.some((text) => mistake.test(text)));
@@ -922,7 +954,7 @@ describe('the example with mistakes keeps every mistake in sight', () => {
 
   it.each(directions())('comes out line by line as expected from $name', async ({ from, to }) => {
     const loaded = await loadFormats();
-    const draft = presetById('free-shipping-draft');
+    const draft = findFixture('free-shipping-draft');
     const switched = loaded[from].switchTo(draft.specTexts[from], loaded[to].format);
 
     expect(switched.split('\n')).toEqual(expectedByDirection[`${from}-${to}`]);

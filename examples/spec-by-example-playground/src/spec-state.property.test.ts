@@ -2,6 +2,7 @@ import type { SpecAst, SpecReader } from '@computerwwwizards/spec-by-example-par
 import * as fc from 'fast-check';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createFormats, createParser, type FormatId, type SpecFormat, transcode } from './formats.ts';
+import { createFixtures } from './fixtures/fixtures.ts';
 import { createPresets, type Preset } from './presets.ts';
 import { createSpecReducer, createSpecState, parseAstOnScreen, pointAtTextOnScreen, type SpecAction, type SpecState } from './spec-state.ts';
 
@@ -42,7 +43,8 @@ describe('the AST on screen, whatever the order of format changes, typing, examp
 
   beforeAll(async () => {
     formats = createFormats();
-    presets = createPresets();
+    const fixtures = createFixtures();
+    presets = [...createPresets(), ...fixtures];
     const loaded = await Promise.all(formats.map(async (format): Promise<[FormatId, SpecReader]> => [format.id, await format.loadReader()]));
     readers = Object.fromEntries(loaded) as Record<FormatId, SpecReader>;
   });

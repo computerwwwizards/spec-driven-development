@@ -143,7 +143,7 @@ function AstPane({ ast, isBlank, formatLabel, flipped, onFlippedChange }: AstPan
 
 type Choice = { id: string };
 
-/** Lets a link open an example in a format directly, e.g. `?format=yaml&preset=refunds`. */
+/** Lets a link open an example in a format directly, e.g. `?format=yaml&preset=complex`. */
 function readInitialChoice<T extends Choice>(choices: T[], param: string): T {
   const params = new URLSearchParams(window.location.search);
   const chosenId = params.get(param);

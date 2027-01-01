@@ -3,6 +3,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { App } from './App.tsx';
+import { createFixtures } from './fixtures/fixtures.ts';
 import { createFormats, loadParser } from './formats.ts';
 
 type Page = {
@@ -12,6 +13,7 @@ type Page = {
   specText: () => string;
   formatShown: () => string;
   exampleShown: () => string;
+  exampleLabels: () => string[];
   waitForText: (isReady: (specText: string) => boolean) => Promise<void>;
   astPane: () => string;
   redLines: () => number[];
@@ -104,6 +106,7 @@ function openPage(search: string): Page {
     specText: () => editor().value,
     formatShown: () => selectedLabel('Format'),
     exampleShown: () => selectedLabel('Example'),
+    exampleLabels: () => Array.from(select('Example').options).map((each) => each.textContent ?? ''),
     waitForText: async (isReady) => {
       for (let attempt = 0; attempt < Waiting.maxSteps; attempt += 1) {
         if (isReady(editor().value)) return;
@@ -167,13 +170,37 @@ beforeEach(() => {
 });
 
 
+describe('the examples', () => {
+  it('are Simple, Complex and Empty, and the page opens with Simple', () => {
+    const page = openPage('');
+
+    expect(page.exampleLabels()).toEqual(['Simple', 'Complex', 'Empty']);
+    expect(page.exampleShown()).toBe('Simple');
+    expect(page.specText()).toContain('# Free shipping');
+  });
+
+  it('a link to an example the page no longer offers opens Simple', () => {
+    const page = openPage('?preset=refunds');
+
+    expect(page.exampleShown()).toBe('Simple');
+    expect(page.specText()).toContain('# Free shipping');
+  });
+
+  it('Empty leaves the editor blank', () => {
+    const page = openPage('');
+    page.chooseExample('Empty');
+
+    expect(page.specText()).toBe('');
+  });
+});
+
 function isMarkdown(specText: string) {
   return specText.startsWith('# ');
 }
 
 describe('choosing a format while the reader of the text’s format still downloads', () => {
   it('keeps what the user typed in the meantime', async () => {
-    const page = openPage('?format=yaml&preset=free-shipping');
+    const page = openPage('?format=yaml&preset=simple');
     page.chooseFormat('Markdown');
     const edited = page.specText().replace('title: Free shipping', 'title: Free shipping for members');
     page.type(edited);
@@ -185,19 +212,19 @@ describe('choosing a format while the reader of the text’s format still downlo
   });
 
   it('shows the example chosen in the meantime, with the Example select naming it', async () => {
-    const page = openPage('?format=yaml&preset=free-shipping');
+    const page = openPage('?format=yaml&preset=simple');
     page.chooseFormat('Markdown');
-    page.chooseExample('Refunds');
+    page.chooseExample('Complex');
 
     await page.waitForText(isMarkdown);
 
-    expect(page.specText()).toContain('# Refund method');
-    expect(page.exampleShown()).toBe('Refunds');
+    expect(page.specText()).toContain('# Last lamps in stock');
+    expect(page.exampleShown()).toBe('Complex');
     expect(page.formatShown()).toBe('Markdown');
   });
 
   it('ends in the format chosen last', async () => {
-    const page = openPage('?format=yaml&preset=free-shipping');
+    const page = openPage('?format=yaml&preset=simple');
     page.chooseFormat('AsciiDoc');
     page.chooseFormat('Markdown');
 
@@ -210,7 +237,7 @@ describe('choosing a format while the reader of the text’s format still downlo
 
 describe('the AST while the format changes', { timeout: Waiting.testMilliseconds }, () => {
   it('stays exactly as it was, with no loading line, when the format changes and nothing is typed', async () => {
-    const page = openPage('?preset=free-shipping');
+    const page = openPage('?preset=simple');
     await page.waitFor(hasAst(page));
     const sawLoader = page.watchForLoader();
     const before = page.astPane();
@@ -225,7 +252,7 @@ describe('the AST while the format changes', { timeout: Waiting.testMilliseconds
   });
 
   it('keeps a closed branch closed when the format changes', async () => {
-    const page = openPage('?preset=free-shipping');
+    const page = openPage('?preset=complex');
     await page.waitFor(hasAst(page));
     page.flipBranch('bindings');
     const wasOpen = page.isBranchOpen('bindings');
@@ -238,7 +265,7 @@ describe('the AST while the format changes', { timeout: Waiting.testMilliseconds
   });
 
   it('keeps showing the last AST while the new format’s reader downloads, and then shows what was typed', async () => {
-    const page = openPage('?preset=free-shipping');
+    const page = openPage('?preset=simple');
     await page.waitFor(hasAst(page));
     const sawLoader = page.watchForLoader();
     page.chooseFormat('YAML');
@@ -253,7 +280,10 @@ describe('the AST while the format changes', { timeout: Waiting.testMilliseconds
   });
 
   it('never marks in red a line that the spec on screen does not hold unrecognized', async () => {
-    const page = openPage('?preset=free-shipping-draft');
+    const page = openPage('');
+    const draft = createFixtures().find(({ id }) => id === 'free-shipping-draft');
+    if (!draft) throw new Error('No fixture with mistakes');
+    page.type(draft.specTexts.markdown);
     await page.waitFor(hasAst(page));
     const sawLoader = page.watchForLoader();
     const formats = createFormats();
@@ -282,7 +312,7 @@ describe('the AST while the format changes', { timeout: Waiting.testMilliseconds
     ['json', 'JSON'],
     ['gauge', 'Gauge'],
   ])('shows one loading line on a first visit in %s, whose reader downloads', async (formatId, label) => {
-    const page = openPage(`?format=${formatId}&preset=free-shipping`);
+    const page = openPage(`?format=${formatId}&preset=simple`);
 
     expect(page.astPane()).toContain(`Loading the ${label} reader`);
     await page.waitFor(hasAst(page));
