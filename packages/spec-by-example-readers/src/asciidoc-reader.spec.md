@@ -49,3 +49,17 @@ The draft misspells the table title as `.Lop:`, so no rule recognizes the table.
 * line "20" is unrecognized: "=== Shipping cost of an empty order"
 * no other line is unrecognized
 * the rest of the AST is the one the Markdown spec "free-shipping-draft.spec.md" gives
+
+### A row with more cells than the header is reported
+
+* the developer parses the AsciiDoc spec "free-shipping-extra-cell.spec.adoc"
+* line "14" is unrecognized: "| 50 | 0 | 1"
+* no other line is unrecognized
+* the rest of the AST is the one the Markdown spec "free-shipping-extra-cell.spec.md" gives
+
+### A cell moved into the next row reports both rows
+
+* the developer parses the AsciiDoc spec "free-shipping-moved-cell.spec.adoc"
+* line "14" is unrecognized: "| 50 | 0 | 1"
+* line "15" is unrecognized: "| 60 | 0"
+* no other line is unrecognized

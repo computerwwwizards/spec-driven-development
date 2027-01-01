@@ -170,8 +170,9 @@ function toTable(table: Table, sourceLines: readonly string[]): SpecNode {
 
   const header = headRow.map((cell) => cell.getSource());
   const bodyRows = table.getBodyRows();
-  const rows = bodyRows.map((row) => row.map((cell) => cell.getSource()));
-  const cellLines = [headRow, ...bodyRows].flat().map((cell) => cell.getLineNumber() ?? 0);
+  const fullRows = fullRowsOf(headRow, bodyRows, sourceLines);
+  const rows = fullRows.map((row) => row.map((cell) => cell.getSource()));
+  const cellLines = [headRow, ...fullRows].flat().map((cell) => cell.getLineNumber() ?? 0);
   const uniqueCellLines = new Set(cellLines);
   const delimiterText = sourceLines[delimiterLine - 1];
   const closingIndex = sourceLines.indexOf(delimiterText ?? '', delimiterLine);
@@ -182,6 +183,51 @@ function toTable(table: Table, sourceLines: readonly string[]): SpecNode {
   const lines = [...headLines, ...uniqueCellLines, ...closingLines];
 
   return { kind: 'table', caption, header, rows, lines };
+}
+
+/**
+ * Asciidoctor moves the cells past the header's width into the next row and
+ * drops an incomplete last row, so a line can keep fewer cells than it writes.
+ * Such a line stays out with every row that has a cell on it, and so does each
+ * line of those rows, so all of them are reported, as the Markdown reader
+ * reports a row whose cell count differs from the header.
+ */
+function fullRowsOf(
+  headRow: readonly Table.Cell[],
+  bodyRows: readonly Table.Cell[][],
+  sourceLines: readonly string[],
+): readonly Table.Cell[][] {
+  const lineOf = (cell: Table.Cell) => cell.getLineNumber() ?? 0;
+  const losingLines = linesLosingCells([headRow, ...bodyRows], sourceLines);
+  const touchesLosingLine = (row: readonly Table.Cell[]) => row.some((cell) => losingLines.has(lineOf(cell)));
+  let rowsLeft = bodyRows;
+
+  for (;;) {
+    const droppedRows = rowsLeft.filter(touchesLosingLine);
+    if (droppedRows.length === 0) return rowsLeft;
+    const droppedCells = droppedRows.flat();
+    for (const cell of droppedCells) losingLines.add(lineOf(cell));
+    rowsLeft = rowsLeft.filter((row) => !touchesLosingLine(row));
+  }
+}
+
+function linesLosingCells(tableRows: readonly (readonly Table.Cell[])[], sourceLines: readonly string[]): Set<number> {
+  const keptCells = new Map<number, number>();
+
+  for (const cell of tableRows.flat()) {
+    const line = cell.getLineNumber() ?? 0;
+    const keptBefore = keptCells.get(line) ?? 0;
+    keptCells.set(line, keptBefore + 1);
+  }
+  const losing = [...keptCells].filter(([line, kept]) => {
+    const sourceLine = sourceLines[line - 1] ?? '';
+    const cellMarks = sourceLine.match(/(?<!\\)\|/g) ?? [];
+
+    return cellMarks.length > kept;
+  });
+  const losingLines = losing.map(([line]) => line);
+
+  return new Set(losingLines);
 }
 
 function lineRange(firstLine: number, count: number): number[] {
