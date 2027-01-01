@@ -184,14 +184,15 @@ function toList(pair: YamlPair, order: SpecListOrder, stepItems: unknown[], line
 
 /**
  * A step is a text, or a one-key map whose key is the text and whose value
- * holds its own steps and tables. Anything else keeps no text, so the rules
- * skip it and its lines are reported.
+ * holds its own steps and tables. Anything else, an empty text included,
+ * keeps no text, so the rules skip it and its lines are reported.
  */
 function toListItem(stepItem: unknown, linesOf: LinesOf): { item: SpecListItem; labelLines: SpecLines } {
   if (isScalar(stepItem)) {
     const words = wordsOf(stepItem);
+    const labelLines = words.length > 0 ? linesOf(stepItem) : [];
 
-    return { item: { words, children: [] }, labelLines: linesOf(stepItem) };
+    return { item: { words, children: [] }, labelLines };
   }
 
   const [onlyPair, ...extraPairs] = isMap(stepItem) ? stepItem.items : [];
