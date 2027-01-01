@@ -39,11 +39,11 @@ export function createGherkinReader(): SpecReader {
   return (specText) => {
     parse ??= createParser();
     const sourceLines = splitSourceLines(specText);
-    const document = parseLeavingOutErrors(parse, sourceLines);
+    const { document, keptLines } = parseLeavingOutErrors(parse, sourceLines);
     const { feature } = document;
     if (!feature) return [];
 
-    return toFeatureNodes(feature, sourceLines);
+    return toFeatureNodes(feature, keptLines);
   };
 }
 
@@ -62,15 +62,21 @@ function createParser(): ParseGherkin {
  * Gherkin gives no document when a line breaks its grammar, so each line it
  * blames is blanked and the text is read again, keeping the line numbers. A
  * blanked line is in no node, so it is reported. The end of the text, which
- * holds no line, passes the blame to the last line left.
+ * holds no line, passes the blame to the last line left. The description is
+ * matched against the kept lines, so it never takes a blanked line's number.
  */
-function parseLeavingOutErrors(parse: ParseGherkin, sourceLines: readonly string[]): GherkinDocument {
+function parseLeavingOutErrors(
+  parse: ParseGherkin,
+  sourceLines: readonly string[],
+): { document: GherkinDocument; keptLines: readonly string[] } {
   const keptLines = [...sourceLines];
 
   for (;;) {
     const keptText = keptLines.join('\n');
     try {
-      return parse(keptText);
+      const document = parse(keptText);
+
+      return { document, keptLines };
     } catch (error) {
       if (!(error instanceof Errors.CompositeParserException)) throw error;
       const blamedIndexes = error.errors.map((lineError) => blamedIndexOf(lineError, keptLines));
