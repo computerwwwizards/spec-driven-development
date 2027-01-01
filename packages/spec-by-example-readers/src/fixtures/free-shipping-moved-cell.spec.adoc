@@ -1,0 +1,19 @@
+= Free shipping
+
+Orders of 50 dollars or more ship for free. Smaller orders pay 5 dollars for shipping.
+
+== Scenarios
+
+=== Shipping cost by order total
+
+.Loop: orders
+|===
+| total | shipping
+
+| 49.99 | 5
+| 50 | 0 | 1
+| 60 | 0
+|===
+
+. the order total is {total} dollars
+. the shipping cost is {shipping} dollars
