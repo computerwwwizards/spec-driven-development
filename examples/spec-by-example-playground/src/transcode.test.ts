@@ -389,3 +389,16 @@ describe('a Markdown paragraph that AsciiDoc would read as something else', () =
     expect(asciidoc.parse(switched)).toEqual(markdown.parse(spec));
   });
 });
+
+describe('a title or a name that ends in " #"', () => {
+  const yamlSpec = `title: 'Order #'\n\nscenarios:\n  'Lookup by #':\n    steps:\n      - the customer types "A1"\n`;
+
+  it.each(['markdown', 'asciidoc'] as const)('keeps its "#" in %s', async (to) => {
+    const loaded = await loadFormats();
+    const switched = loaded.yaml.switchTo(yamlSpec, loaded[to].format);
+    const switchedAst = loaded[to].parse(switched);
+
+    expect(switchedAst.title).toBe('Order #');
+    expect(switchedAst).toEqual(loaded.yaml.parse(yamlSpec));
+  });
+});
