@@ -1,0 +1,10 @@
+# spec-by-example-playground
+
+Write a spec and watch `createSpecParser` turn it into the AST on every keystroke.
+
+## Usage
+
+- **Spec**: pick an example or write your own. Line numbers in red are lines no rule reads.
+- **AST**: the tree the parser returns, with Copy JSON.
+
+A link can open an example directly: `?preset=complex`.

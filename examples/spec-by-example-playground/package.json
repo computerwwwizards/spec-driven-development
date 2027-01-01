@@ -1,0 +1,31 @@
+{
+  "name": "spec-by-example-playground",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "test": "vitest --run"
+  },
+  "dependencies": {
+    "@computerwwwizards/spec-by-example-parser": "workspace:*",
+    "@computerwwwizards/spec-by-example-readers": "workspace:*",
+    "lucide-react": "1.96.0",
+    "markdown-it": "^15.2.1",
+    "react": "~19.2.9",
+    "react-dom": "~19.2.9"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "~19.2.18",
+    "@types/react-dom": "~19.2.3",
+    "@vitejs/plugin-react": "^6.4.0",
+    "happy-dom": "^21.0.4",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "catalog:"
+  }
+}

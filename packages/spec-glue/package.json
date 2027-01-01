@@ -5,7 +5,7 @@
   "type": "module",
   "exports": {
     ".": {
-      "import": "./create-feature.ts"
+      "import": "./src/create-feature.ts"
     }
   },
   "license": "MIT",

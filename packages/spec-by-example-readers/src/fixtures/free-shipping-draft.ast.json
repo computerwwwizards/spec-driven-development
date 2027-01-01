@@ -1,0 +1,29 @@
+{
+  "title": "Free shipping",
+  "description": "Orders of 50 dollars or more ship for free. Smaller orders pay 5 dollars for shipping.",
+  "concepts": [],
+  "scenarios": [
+    {
+      "name": "Shipping cost by order total",
+      "body": {
+        "mode": "sequential",
+        "steps": [
+          { "text": [
+            { "kind": "text", "value": "the order total is " },
+            { "kind": "var", "name": "total" },
+            { "kind": "text", "value": " dollars" }
+          ] }
+        ]
+      }
+    }
+  ],
+  "unrecognized": [
+    { "line": 9, "text": "| total | shipping |" },
+    { "line": 10, "text": "| ----- | -------- |" },
+    { "line": 11, "text": "| 49.99 | 5        |" },
+    { "line": 12, "text": "| 50    | 0        |" },
+    { "line": 14, "text": ": Lop: orders" },
+    { "line": 17, "text": "2) the shipping cost is {shipping} dollars" },
+    { "line": 19, "text": "### Shipping cost of an empty order" }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "name": "@computerwwwizards/spec-by-example-parser",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Parses specs written as Specification by Example into the format-agnostic BDD Spec AST.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./src/create-spec-parser.ts"
+    }
+  },
+  "license": "MIT",
+  "author": "computerwwwizards",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/computerwwwizards/spec-driven-development.git",
+    "directory": "packages/spec-by-example-parser"
+  },
+  "keywords": [
+    "spec",
+    "bdd",
+    "specification-by-example",
+    "markdown",
+    "parser",
+    "ast"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "files": [
+      "dist",
+      "LICENSE"
+    ],
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    }
+  },
+  "engines": {
+    "node": ">=24.19.0"
+  },
+  "scripts": {
+    "generate": "tsp compile src/ast.tsp && json2ts --input ./node_modules/.cache/schema/Feature --cwd ./node_modules/.cache/schema --output ./src/generated/ast.ts --no-additionalProperties --ignoreMinAndMaxItems",
+    "build": "rslib build",
+    "test": "vitest --run"
+  },
+  "devDependencies": {
+    "@computerwwwizards/spec-glue": "workspace:*",
+    "@microsoft/api-extractor": "^7.61.2",
+    "@rslib/core": "^1.1.4",
+    "@typespec/compiler": "^1.19.0",
+    "@typespec/json-schema": "^1.19.0",
+    "json-schema-to-typescript": "^17.0.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "catalog:"
+  }
+}

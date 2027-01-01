@@ -16,11 +16,15 @@ Thanks for your interest in improving `spec-driven-development`! This guide cove
 │   │   ├── src/create-feature.ts
 │   │   ├── 001.Scenario.rfc.md  # design RFCs live next to the package
 │   │   └── Glossary.md
-│   └── screenplay-storybook/    # @computerwwwizards/screenplay-storybook: Screenplay DSL
-│       └── src/serenity.ts
+│   ├── screenplay-storybook/    # @computerwwwizards/screenplay-storybook: Screenplay DSL
+│   │   └── src/serenity.ts
+│   ├── spec-by-example-parser/  # @computerwwwizards/spec-by-example-parser: spec → AST
+│   │   └── src/create-spec-parser.ts
+│   └── spec-by-example-readers/ # @computerwwwizards/spec-by-example-readers: spec text → nodes, one entry per reader
+│       └── src/parse-spec.spec.md
 ├── examples/
 │   └── storybook-demo/          # Storybook project using both packages (not published)
-├── docs/specs/                  # Draft, format-agnostic BDD Spec AST (TypeSpec + Alloy)
+├── docs/specs/                  # Alloy model of the draft BDD Spec AST
 └── .changeset/                  # Pending release notes (Changesets)
 ```
 
@@ -37,6 +41,8 @@ pnpm install
 | `pnpm test` | Run all tests with Vitest |
 | `pnpm test:spec-glue` | Run only `spec-glue` tests |
 | `pnpm test:screenplay-storybook` | Run only `screenplay-storybook` tests |
+| `pnpm test:spec-by-example-parser` | Run only `spec-by-example-parser` tests |
+| `pnpm test:spec-by-example-readers` | Run only `spec-by-example-readers` tests |
 | `pnpm build` | Build all packages with rslib (outputs to `dist/`) |
 | `pnpm example:storybook` | Start the demo Storybook on port 6006 |
 | `pnpm changeset` | Record a change for the next release |
@@ -55,7 +61,7 @@ For significant API or behavior changes, write a short RFC next to the affected 
 
 ### The Spec AST drafts
 
-`docs/specs/ast.tsp` and `docs/specs/module-BddSpecAst.als` describe a planned format-agnostic AST. They are **drafts of assumptions**, not a binding contract. Changes to them are welcome, but keep the TypeSpec and Alloy models consistent with each other.
+`packages/spec-by-example-parser/src/ast.tsp` and `docs/specs/module-BddSpecAst.als` describe a planned format-agnostic AST. They are **drafts of assumptions**, not a binding contract. Changes to them are welcome, but keep the TypeSpec and Alloy models consistent with each other.
 
 ## Releases
 
