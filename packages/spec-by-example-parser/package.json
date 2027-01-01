@@ -1,12 +1,12 @@
 {
-  "name": "@computerwwwizards/acceptance-criteria-parser",
+  "name": "@computerwwwizards/spec-by-example-parser",
   "version": "0.1.0",
   "private": true,
-  "description": "Parses an acceptance criteria file into the format-agnostic BDD Spec AST.",
+  "description": "Parses specs written as Specification by Example into the format-agnostic BDD Spec AST.",
   "type": "module",
   "exports": {
     ".": {
-      "import": "./src/parse-spec.ts"
+      "import": "./src/create-spec-parser.ts"
     }
   },
   "license": "MIT",
@@ -14,11 +14,12 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/computerwwwizards/spec-driven-development.git",
-    "directory": "packages/acceptance-criteria-parser"
+    "directory": "packages/spec-by-example-parser"
   },
   "keywords": [
     "spec",
     "bdd",
+    "specification-by-example",
     "markdown",
     "parser",
     "ast"

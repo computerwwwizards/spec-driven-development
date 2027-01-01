@@ -18,8 +18,8 @@ Thanks for your interest in improving `spec-driven-development`! This guide cove
 │   │   └── Glossary.md
 │   ├── screenplay-storybook/    # @computerwwwizards/screenplay-storybook: Screenplay DSL
 │   │   └── src/serenity.ts
-│   └── acceptance-criteria-parser/  # @computerwwwizards/acceptance-criteria-parser: spec → AST (not implemented yet)
-│       └── src/parse-spec.ts
+│   └── spec-by-example-parser/  # @computerwwwizards/spec-by-example-parser: spec → AST
+│       └── src/create-spec-parser.ts
 ├── examples/
 │   └── storybook-demo/          # Storybook project using both packages (not published)
 ├── docs/specs/                  # Draft, format-agnostic BDD Spec AST (TypeSpec + Alloy)
@@ -39,7 +39,7 @@ pnpm install
 | `pnpm test` | Run all tests with Vitest |
 | `pnpm test:spec-glue` | Run only `spec-glue` tests |
 | `pnpm test:screenplay-storybook` | Run only `screenplay-storybook` tests |
-| `pnpm test:acceptance-criteria-parser` | Run only `acceptance-criteria-parser` tests |
+| `pnpm test:spec-by-example-parser` | Run only `spec-by-example-parser` tests |
 | `pnpm build` | Build all packages with rslib (outputs to `dist/`) |
 | `pnpm example:storybook` | Start the demo Storybook on port 6006 |
 | `pnpm changeset` | Record a change for the next release |

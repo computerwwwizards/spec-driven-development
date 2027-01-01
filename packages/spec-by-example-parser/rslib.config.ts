@@ -3,7 +3,7 @@ import { defineConfig } from '@rslib/core';
 export default defineConfig({
   source: {
     entry: {
-      index: './src/parse-spec.ts',
+      index: './src/create-spec-parser.ts',
     },
   },
   lib: [
