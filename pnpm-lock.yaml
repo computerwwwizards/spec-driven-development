@@ -267,6 +267,9 @@ importers:
 
   packages/spec-by-example-parser:
     devDependencies:
+      '@computerwwwizards/spec-glue':
+        specifier: workspace:*
+        version: link:../spec-glue
       '@microsoft/api-extractor':
         specifier: ^7.61.2
         version: 7.61.2(@types/node@26.6.12)
@@ -282,6 +285,24 @@ importers:
       json-schema-to-typescript:
         specifier: ^17.0.1
         version: 17.0.1
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vite:
+        specifier: ^8.4.6
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))
+
+  packages/spec-by-example-readers:
+    devDependencies:
+      '@computerwwwizards/spec-by-example-parser':
+        specifier: workspace:*
+        version: link:../spec-by-example-parser
+      '@computerwwwizards/spec-glue':
+        specifier: workspace:*
+        version: link:../spec-glue
       typescript:
         specifier: ^7.1.2
         version: 7.1.2

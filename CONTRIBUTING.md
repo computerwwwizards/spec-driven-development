@@ -18,8 +18,10 @@ Thanks for your interest in improving `spec-driven-development`! This guide cove
 │   │   └── Glossary.md
 │   ├── screenplay-storybook/    # @computerwwwizards/screenplay-storybook: Screenplay DSL
 │   │   └── src/serenity.ts
-│   └── spec-by-example-parser/  # @computerwwwizards/spec-by-example-parser: spec → AST
-│       └── src/create-spec-parser.ts
+│   ├── spec-by-example-parser/  # @computerwwwizards/spec-by-example-parser: spec → AST
+│   │   └── src/create-spec-parser.ts
+│   └── spec-by-example-readers/ # @computerwwwizards/spec-by-example-readers: spec text → nodes, one entry per reader
+│       └── src/parse-spec.spec.md
 ├── examples/
 │   └── storybook-demo/          # Storybook project using both packages (not published)
 ├── docs/specs/                  # Draft, format-agnostic BDD Spec AST (TypeSpec + Alloy)
@@ -40,6 +42,7 @@ pnpm install
 | `pnpm test:spec-glue` | Run only `spec-glue` tests |
 | `pnpm test:screenplay-storybook` | Run only `screenplay-storybook` tests |
 | `pnpm test:spec-by-example-parser` | Run only `spec-by-example-parser` tests |
+| `pnpm test:spec-by-example-readers` | Run only `spec-by-example-readers` tests |
 | `pnpm build` | Build all packages with rslib (outputs to `dist/`) |
 | `pnpm example:storybook` | Start the demo Storybook on port 6006 |
 | `pnpm changeset` | Record a change for the next release |
