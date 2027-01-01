@@ -55,14 +55,35 @@
     "node": ">=24.19.0"
   },
   "scripts": {
+    "build": "rslib build",
     "test": "vitest --run"
   },
   "peerDependencies": {
-    "@computerwwwizards/spec-by-example-parser": "workspace:^"
+    "@bjorn3/browser_wasi_shim": "^0.4.2",
+    "@computerwwwizards/spec-by-example-parser": "workspace:^",
+    "markdown-it": "^15.2.1",
+    "pandoc-wasm": "^1.2.0"
+  },
+  "peerDependenciesMeta": {
+    "@bjorn3/browser_wasi_shim": {
+      "optional": true
+    },
+    "markdown-it": {
+      "optional": true
+    },
+    "pandoc-wasm": {
+      "optional": true
+    }
   },
   "devDependencies": {
+    "@bjorn3/browser_wasi_shim": "0.4.2",
     "@computerwwwizards/spec-by-example-parser": "workspace:*",
     "@computerwwwizards/spec-glue": "workspace:*",
+    "@microsoft/api-extractor": "^7.61.2",
+    "@rslib/core": "^1.1.4",
+    "@types/node": "^26.6.12",
+    "markdown-it": "^15.2.1",
+    "pandoc-wasm": "1.2.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "catalog:"
