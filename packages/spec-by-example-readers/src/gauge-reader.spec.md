@@ -56,7 +56,7 @@ The draft misspells the caption of the loop table as `Lop`, writes a step with `
 * the developer parses the Gauge spec "free-shipping-gauge-extras.spec" and its Markdown version "free-shipping.spec.md"
 * line "5" is unrecognized: "Tags: shipping, checkout"
 * line "7" is unrecognized: "* the customer signs in"
-* line "20" is unrecognized: "___"
-* line "22" is unrecognized: "* the customer signs out"
+* line "21" is unrecognized: "___"
+* line "23" is unrecognized: "* the customer signs out"
 * no other line is unrecognized
 * apart from the unrecognized lines, both give the same AST
