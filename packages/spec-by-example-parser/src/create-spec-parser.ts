@@ -1,5 +1,4 @@
 import type { Feature, ScopeBindings } from './generated/ast.ts';
-import { createSpecMarkdownReader } from './read-spec-markdown.ts';
 import type { SpecLines, SpecNode, SpecReader } from './spec-reader.ts';
 import type { ReadChildren, SpecPart, SpecPlace, SpecRule } from './spec-rules.ts';
 
@@ -48,10 +47,7 @@ export type SpecParserOptions = {
  * Builds `parseSpec`. It never throws on a malformed spec: each line that no
  * rule recognizes goes to `unrecognized`, and reading goes on.
  */
-export function createSpecParser({
-  rules,
-  read = createSpecMarkdownReader(),
-}: SpecParserOptions): ParseSpec {
+export function createSpecParser({ rules, read }: SpecParserOptions): ParseSpec {
   return (specText) => {
     const nodes = read(specText);
     const { part, recognizedLines } = readNodes(nodes, rules);
