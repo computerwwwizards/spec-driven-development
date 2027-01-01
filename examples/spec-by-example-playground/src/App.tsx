@@ -1,9 +1,9 @@
-import type { ParseSpec, SpecAst } from '@computerwwwizards/spec-by-example-parser';
+import type { SpecAst, SpecReader } from '@computerwwwizards/spec-by-example-parser';
 import { Contrast } from 'lucide-react';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { AstTree } from './components/AstTree.tsx';
 import { SpecEditor } from './components/SpecEditor.tsx';
-import { createFormats, type FormatId, loadParser, type SpecFormat } from './formats.ts';
+import { createFormats, createParser, type FormatId, type SpecFormat, transcode } from './formats.ts';
 import { createPresets, type Preset } from './presets.ts';
 import { useCopied } from './use-copied.ts';
 import { useTheme } from './use-theme.ts';
@@ -16,31 +16,32 @@ export function App() {
   const [preset, setPreset] = useState<Preset>(initialPreset);
   const [format, setFormat] = useState<SpecFormat>(initialFormat);
   const [specText, setSpecText] = useState(initialPreset.specTexts[initialFormat.id]);
-  const [parsers, setParsers] = useState<Partial<Record<FormatId, ParseSpec>>>({});
+  const [readers, setReaders] = useState<Partial<Record<FormatId, SpecReader>>>({});
   const { theme, toggleTheme } = useTheme();
   const { copied, copy } = useCopied();
 
   const deferredText = useDeferredValue(specText);
   const deferredFormat = useDeferredValue(format);
-  const parse = parsers[deferredFormat.id];
-  const hasParser = format.id in parsers;
+  const read = readers[deferredFormat.id];
+  const hasReader = format.id in readers;
+  const parse = useMemo(() => read && createParser(read), [read]);
   const ast = useMemo(() => parse?.(deferredText), [parse, deferredText]);
   const unrecognized = ast?.unrecognized ?? [];
   const unrecognizedLines = new Set(unrecognized.map(({ line }) => line));
   const isBlank = specText.trim() === '';
 
   useEffect(() => {
-    if (hasParser) return;
+    if (hasReader) return;
     let isCurrent = true;
-    const keepParser = (loaded: ParseSpec) => {
-      if (isCurrent) setParsers((previous) => ({ ...previous, [format.id]: loaded }));
+    const keepReader = (loaded: SpecReader) => {
+      if (isCurrent) setReaders((previous) => ({ ...previous, [format.id]: loaded }));
     };
-    loadParser(format).then(keepParser);
+    format.loadReader().then(keepReader);
 
     return () => {
       isCurrent = false;
     };
-  }, [format, hasParser]);
+  }, [format, hasReader]);
 
   const choosePreset = (id: string) => {
     const next = presets.find((each) => each.id === id);
@@ -49,11 +50,14 @@ export function App() {
     setSpecText(next.specTexts[format.id]);
   };
 
-  const chooseFormat = (id: string) => {
+  /** Only the text's format changes, so what was written stays. Reading needs the old format's reader, which is loaded by then. */
+  const chooseFormat = async (id: string) => {
     const next = formats.find((each) => each.id === id);
-    if (!next) return;
+    if (!next || next === format) return;
+    const oldRead = readers[format.id] ?? (await format.loadReader());
+    const switched = transcode(specText, { read: oldRead, from: format, to: next });
     setFormat(next);
-    setSpecText(preset.specTexts[next.id]);
+    setSpecText(switched);
   };
 
   const copyAst = () => {
@@ -109,7 +113,7 @@ export function App() {
           </div>
           <div className="pane-body">
             <div className="pane-scroll box-border px-4 py-3">
-              <AstPane ast={ast} isBlank={isBlank} formatLabel={format.label} treeKey={`${format.id}:${preset.id}`} />
+              <AstPane ast={ast} isBlank={isBlank} formatLabel={format.label} treeKey={preset.id} />
             </div>
           </div>
         </section>
