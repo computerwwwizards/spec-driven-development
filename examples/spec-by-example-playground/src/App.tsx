@@ -1,41 +1,45 @@
 import type { SpecAst, SpecReader } from '@computerwwwizards/spec-by-example-parser';
 import { Contrast } from 'lucide-react';
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useReducer, useState } from 'react';
 import { AstTree, type FlippedBranches } from './components/AstTree.tsx';
 import { SpecEditor } from './components/SpecEditor.tsx';
-import { createFormats, createParser, type FormatId, type SpecFormat, transcode } from './formats.ts';
-import { createPresets, type Preset } from './presets.ts';
+import { createFormats, createParser, transcode } from './formats.ts';
+import { createPresets } from './presets.ts';
+import { createSpecReducer, createSpecState } from './spec-state.ts';
 import { useCopied } from './use-copied.ts';
 import { useTheme } from './use-theme.ts';
 
 export function App() {
   const [presets] = useState(createPresets);
   const [formats] = useState(createFormats);
-  const [initialPreset] = useState(() => readInitialChoice(presets, 'preset'));
-  const [initialFormat] = useState(() => readInitialChoice(formats, 'format'));
-  const [preset, setPreset] = useState<Preset>(initialPreset);
-  const [format, setFormat] = useState<SpecFormat>(initialFormat);
-  const [specText, setSpecText] = useState(initialPreset.specTexts[initialFormat.id]);
+  const [reduceSpec] = useState(() => createSpecReducer(transcode));
+  const [spec, dispatch] = useReducer(reduceSpec, undefined, () => {
+    const preset = readInitialChoice(presets, 'preset');
+    const format = readInitialChoice(formats, 'format');
+
+    return createSpecState(preset, format);
+  });
+  const { preset, format, specText, readers, switchingTo } = spec;
   const [flipped, setFlipped] = useState<FlippedBranches>({});
-  const [readers, setReaders] = useState<Partial<Record<FormatId, SpecReader>>>({});
   const { theme, toggleTheme } = useTheme();
   const { copied, copy } = useCopied();
 
-  const deferredText = useDeferredValue(specText);
-  const deferredFormat = useDeferredValue(format);
-  const read = readers[deferredFormat.id];
+  // Deferring the whole state keeps the text, its format and the readers from the same moment.
+  const deferredSpec = useDeferredValue(spec);
+  const read = deferredSpec.readers[deferredSpec.format.id];
   const hasReader = format.id in readers;
   const parse = useMemo(() => read && createParser(read), [read]);
-  const ast = useMemo(() => parse?.(deferredText), [parse, deferredText]);
+  const ast = useMemo(() => parse?.(deferredSpec.specText), [parse, deferredSpec.specText]);
   const unrecognized = ast?.unrecognized ?? [];
   const unrecognizedLines = new Set(unrecognized.map(({ line }) => line));
   const isBlank = specText.trim() === '';
+  const shownFormat = switchingTo ?? format;
 
   useEffect(() => {
     if (hasReader) return;
     let isCurrent = true;
     const keepReader = (loaded: SpecReader) => {
-      if (isCurrent) setReaders((previous) => ({ ...previous, [format.id]: loaded }));
+      if (isCurrent) dispatch({ type: 'readerLoaded', formatId: format.id, read: loaded });
     };
     format.loadReader().then(keepReader);
 
@@ -44,22 +48,20 @@ export function App() {
     };
   }, [format, hasReader]);
 
+  const typeSpec = (typed: string) => dispatch({ type: 'typed', specText: typed });
+
   const choosePreset = (id: string) => {
     const next = presets.find((each) => each.id === id);
     if (!next) return;
-    setPreset(next);
-    setSpecText(next.specTexts[format.id]);
+    dispatch({ type: 'presetChosen', preset: next });
     setFlipped({});
   };
 
-  /** Only the text's format changes, so what was written stays. Reading needs the old format's reader, which is loaded by then. */
-  const chooseFormat = async (id: string) => {
+  /** Only the text's format changes, so what was written stays. */
+  const chooseFormat = (id: string) => {
     const next = formats.find((each) => each.id === id);
-    if (!next || next === format) return;
-    const oldRead = readers[format.id] ?? (await format.loadReader());
-    const switched = transcode(specText, { read: oldRead, from: format, to: next });
-    setFormat(next);
-    setSpecText(switched);
+    if (!next) return;
+    dispatch({ type: 'formatChosen', format: next });
   };
 
   const copyAst = () => {
@@ -75,7 +77,7 @@ export function App() {
           <div className="pane-head px-4">
             <h1 className="m-0 text-[14.4px] font-semibold">Spec</h1>
             <div className="flex min-w-0 gap-2">
-              <select aria-label="Format" value={format.id} onChange={(event) => chooseFormat(event.target.value)} className="control w-auto shrink-0">
+              <select aria-label="Format" value={shownFormat.id} onChange={(event) => chooseFormat(event.target.value)} className="control w-auto shrink-0">
                 {formats.map((each) => (
                   <option key={each.id} value={each.id}>
                     {each.label}
@@ -92,7 +94,7 @@ export function App() {
             </div>
           </div>
           <div className="pane-body">
-            <SpecEditor value={specText} onChange={setSpecText} unrecognizedLines={unrecognizedLines} placeholder={format.placeholder} />
+            <SpecEditor value={specText} onChange={typeSpec} unrecognizedLines={unrecognizedLines} placeholder={format.placeholder} />
           </div>
         </section>
 
