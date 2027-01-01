@@ -83,6 +83,7 @@ export interface Concept {
  * Plain prose fragment inside a `Step.text` or `Concept.signature`.
  */
 export interface TextSegment {
+  kind: "text";
   value: string;
 }
 /**
@@ -91,6 +92,7 @@ export interface TextSegment {
  * does NOT perform a variable lookup.
  */
 export interface ParamSegment {
+  kind: "param";
   name: Identifier;
 }
 /**
@@ -227,6 +229,7 @@ export interface Step {
  * `bindings`).
  */
 export interface VarRefSegment {
+  kind: "var";
   name: Identifier;
 }
 /**
@@ -234,6 +237,7 @@ export interface VarRefSegment {
  * Empty string `""` is permitted to stay consistent with `Table` cells.
  */
 export interface ScalarLiteralSegment {
+  kind: "literal";
   value: string;
 }
 /**

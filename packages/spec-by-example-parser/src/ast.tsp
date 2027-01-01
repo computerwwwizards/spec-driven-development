@@ -125,6 +125,7 @@ model ScopeBindings {
 
 /** Plain prose fragment inside a `Step.text` or `Concept.signature`. */
 model TextSegment {
+  kind: "text";
   @minLength(1)
   value: string;
 }
@@ -135,6 +136,7 @@ model TextSegment {
  * does NOT perform a variable lookup.
  */
 model ParamSegment {
+  kind: "param";
   name: Identifier;
 }
 
@@ -151,6 +153,7 @@ model ParamSegment {
  *   `bindings`).
  */
 model VarRefSegment {
+  kind: "var";
   name: Identifier;
 }
 
@@ -159,6 +162,7 @@ model VarRefSegment {
  * Empty string `""` is permitted to stay consistent with `Table` cells.
  */
 model ScalarLiteralSegment {
+  kind: "literal";
   value: string;
 }
 
