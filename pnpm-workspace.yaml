@@ -4,5 +4,6 @@ packages:
 catalog:
   vitest: ^5.1.2
   storybook: ^11.1.2
+  '@types/node': ^26.6.12
 allowBuilds:
   esbuild: false
