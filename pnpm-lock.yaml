@@ -229,8 +229,8 @@ importers:
         specifier: ^11.1.2
         version: 11.1.2(@vitest/browser@5.1.2(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2))(vitest@5.1.2))(react@19.2.8)(storybook@11.1.2(react@19.2.8))(vitest@5.1.2)
       '@storybook/html-vite':
-        specifier: ^11.0.7
-        version: 11.0.7(storybook@11.1.2(react@19.2.8))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2))
+        specifier: ^11.1.2
+        version: 11.1.2(storybook@11.1.2(react@19.2.8))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2))
       storybook:
         specifier: 'catalog:'
         version: 11.1.2(react@19.2.8)
@@ -1022,25 +1022,25 @@ packages:
       vitest:
         optional: true
 
-  '@storybook/builder-vite@11.0.7':
-    resolution: {integrity: sha512-rmVtr4oQTgL3M8JQBMPmyMR8ya9QdnHG52nhSHuXFT8lK+FpYwflkdgshoUPXm5JfGomsgX+UeOVaACQ0TzvHg==}
+  '@storybook/builder-vite@11.1.2':
+    resolution: {integrity: sha512-uMA3lH7Gn5sQQIqXevBYVe/CAQ/b1bsfCI3Hl6UYiztOzqtRuBY3e/AKw4RH7cMMJD4ryyHNmr13teYQOcaGGw==}
     peerDependencies:
-      storybook: ^11.0.7
+      storybook: ^11.1.2
       vite: ^6.3.0 || ^7.0.0 || ^8.0.0
 
   '@storybook/global@5.0.0':
     resolution: {integrity: sha512-FcOqPAXACP0I3oJ/ws6/rrPT9WGhu915Cg8D02a9YxLo0DE9zI+a9A5gRGvmQ09fiWPukqI8ZAEoQEdWUKMQdQ==}
 
-  '@storybook/html-vite@11.0.7':
-    resolution: {integrity: sha512-doCy7BdTrwiJ7I6j3pD2/ibpK3Takl+r50sZB/sqPJrjFofqUMpugJ0YCoaBEcciYH+GWIayJWxtavAbbbOe5Q==}
+  '@storybook/html-vite@11.1.2':
+    resolution: {integrity: sha512-s/r6CxZe8By1VRaQP8rzNz1XOU6BXoXgMGS8weWzIuT6UjbEO7KntYj2LC6TGpgr2SSAuNPIamkUtId/6KmauQ==}
     peerDependencies:
-      storybook: ^11.0.7
+      storybook: ^11.1.2
       vite: ^6.3.0 || ^7.0.0 || ^8.0.0
 
-  '@storybook/html@11.0.7':
-    resolution: {integrity: sha512-p4mUdrm+4BITO9oRj7TkRRLelJ8MC8lxRxctNhH8oj/APr4LWCu2cwZ2mqhOc7NdwRNOBHqUew6HwE1OCjF86Q==}
+  '@storybook/html@11.1.2':
+    resolution: {integrity: sha512-1+xiRd52sHOHGIBiWBeFQSJh/qv99320uKQOBvHMABouZTU8twKqa+GrlXR5mDUx6Kv0xQXfWZt+7GChcgJ36Q==}
     peerDependencies:
-      storybook: ^11.0.7
+      storybook: ^11.1.2
 
   '@storybook/icons@2.2.0':
     resolution: {integrity: sha512-FpUB/xizIrV1ILhCIYFo+TtQNN9YEoLjfcnAW0JtOXL+BcM2aisSysI0B54JMWDnljriXySBHgN6ps4s9lb75A==}
@@ -2370,21 +2370,21 @@ snapshots:
     transitivePeerDependencies:
       - react
 
-  '@storybook/builder-vite@11.0.7(storybook@11.1.2(react@19.2.8))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2))':
+  '@storybook/builder-vite@11.1.2(storybook@11.1.2(react@19.2.8))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2))':
     dependencies:
       storybook: 11.1.2(react@19.2.8)
       vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)
 
   '@storybook/global@5.0.0': {}
 
-  '@storybook/html-vite@11.0.7(storybook@11.1.2(react@19.2.8))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2))':
+  '@storybook/html-vite@11.1.2(storybook@11.1.2(react@19.2.8))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2))':
     dependencies:
-      '@storybook/builder-vite': 11.0.7(storybook@11.1.2(react@19.2.8))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2))
-      '@storybook/html': 11.0.7(storybook@11.1.2(react@19.2.8))
+      '@storybook/builder-vite': 11.1.2(storybook@11.1.2(react@19.2.8))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2))
+      '@storybook/html': 11.1.2(storybook@11.1.2(react@19.2.8))
       storybook: 11.1.2(react@19.2.8)
       vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)
 
-  '@storybook/html@11.0.7(storybook@11.1.2(react@19.2.8))':
+  '@storybook/html@11.1.2(storybook@11.1.2(react@19.2.8))':
     dependencies:
       storybook: 11.1.2(react@19.2.8)
       ts-dedent: 2.3.0
