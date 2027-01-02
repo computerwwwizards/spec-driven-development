@@ -11,12 +11,11 @@
 		"build": "pnpm --filter './packages/*' build"
 	},
 	"devDependencies": {
-		"@types/node": "^26.6.12",
+		"@types/node": "catalog:",
 		"@vitest/browser-preview": "^5.1.2",
-		"@vitest/ui": "5.1.2",
+		"@vitest/ui": "catalog:",
 		"@webcontainer/test": "^0.3.0",
-		"typescript": "^7.1.2",
-		"vite": "^8.4.6",
+		"typescript": "catalog:",
 		"vitest": "catalog:"
 	}
 }
